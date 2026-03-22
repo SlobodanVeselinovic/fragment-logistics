@@ -1,0 +1,3125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Fragment Logistics — Operations Platform</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 56'><rect width='56' height='56' rx='10' fill='%231a1f2e'/><rect x='4' y='4' width='48' height='48' rx='8' fill='white'/><path d='M8 20 Q12 14 28 14 Q44 14 48 20' stroke='%231a1f2e' stroke-width='3.5' fill='none' stroke-linecap='round'/><path d='M22 24 L28 42 L34 24' stroke='%231a1f2e' stroke-width='4' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#08090c;--bg2:#0f1117;--bg3:#161921;--bg4:#1d2029;--bg5:#242733;
+  --border:#2a2d38;--border2:#343848;
+  --text:#eef0f8;--muted:#8a8fa8;--dim:#4a4f65;
+  --green:#00e676;--amber:#ffb300;--red:#ff4444;--blue:#4488ff;--cyan:#00d4ff;--orange:#ff6b2b;
+  --green-bg:rgba(0,230,118,.1);--amber-bg:rgba(255,179,0,.1);--red-bg:rgba(255,68,68,.1);
+  --blue-bg:rgba(68,136,255,.1);--orange-bg:rgba(255,107,43,.1);
+  --font:'Barlow',sans-serif;--mono:'IBM Plex Mono',monospace;--cond:'Barlow Condensed',sans-serif;
+}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px}
+
+/* LOGIN */
+#login-screen{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:300}
+.login-wrap{display:grid;grid-template-columns:1fr 1fr;width:820px;max-width:96vw;border:1px solid var(--border2);border-radius:16px;overflow:hidden}
+.login-brand{background:var(--bg3);padding:48px 40px;display:flex;flex-direction:column;justify-content:space-between;border-right:1px solid var(--border)}
+.brand-logo{font-family:var(--cond);font-size:32px;font-weight:800;letter-spacing:2px;line-height:1}
+.brand-logo span{color:var(--orange)}
+.brand-tagline{font-size:12px;color:var(--muted);margin-top:8px}
+.brand-feats{margin-top:auto;display:flex;flex-direction:column;gap:10px}
+.brand-feat{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted)}
+.fdot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.login-form{background:var(--bg2);padding:48px 40px;display:flex;flex-direction:column;justify-content:center}
+.lf-title{font-family:var(--cond);font-size:22px;font-weight:700;margin-bottom:4px}
+.lf-sub{font-size:12px;color:var(--muted);margin-bottom:24px;line-height:1.6}
+.lf-label{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.8px;text-transform:uppercase;margin-bottom:5px;display:block}
+.lf-input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 13px;color:var(--text);font-size:13px;font-family:var(--font);outline:none;transition:border .15s;margin-bottom:14px}
+.lf-input:focus{border-color:var(--orange)}
+.lf-btn{width:100%;background:var(--orange);border:none;color:#fff;padding:11px;border-radius:8px;font-size:14px;font-weight:700;font-family:var(--cond);letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:opacity .15s;margin-bottom:10px}
+.lf-btn:hover{opacity:.88}
+.lf-btn:disabled{opacity:.4;cursor:not-allowed}
+.lf-demo{width:100%;background:transparent;border:1px solid var(--border2);color:var(--muted);padding:10px;border-radius:8px;font-size:13px;font-family:var(--font);cursor:pointer;transition:all .15s}
+.lf-demo:hover{background:var(--bg3);color:var(--text)}
+.lf-err{border-radius:7px;padding:9px 12px;font-size:12px;margin-bottom:12px;display:none;line-height:1.5}
+.lf-err.red{background:var(--red-bg);border:1px solid rgba(255,68,68,.3);color:var(--red)}
+.lf-err.amber{background:var(--amber-bg);border:1px solid rgba(255,179,0,.3);color:var(--amber)}
+.lf-err.green{background:var(--green-bg);border:1px solid rgba(0,230,118,.3);color:var(--green)}
+.spin{display:inline-block;width:13px;height:13px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .65s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* SERVER STATUS BOX */
+.srv-box{background:var(--bg4);border:1px solid var(--border2);border-radius:8px;padding:10px 14px;margin-bottom:16px;font-size:12px}
+.srv-row{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.srv-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.srv-ok{background:var(--green)}
+.srv-off{background:var(--red)}
+.srv-check{background:var(--amber);animation:blink 1s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.srv-label{font-weight:600;color:var(--text)}
+.srv-sub{font-size:11px;color:var(--muted);line-height:1.5}
+
+/* APP */
+#app{height:100vh;grid-template-rows:54px 1fr;overflow:hidden;display:none}
+.nav{background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 18px;gap:0}
+.nav-logo{font-family:var(--cond);font-size:20px;font-weight:800;letter-spacing:1.5px;margin-right:28px;flex-shrink:0}
+.nav-logo span{color:var(--orange)}
+.nav-tabs{display:flex;gap:2px;flex:1}
+.nav-tab{padding:8px 16px;border-radius:7px;cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);transition:all .15s;display:flex;align-items:center;gap:7px;border:none;background:none;font-family:var(--font)}
+.nav-tab:hover{background:var(--bg3);color:var(--text)}
+.nav-tab.active{background:var(--bg4);color:var(--text)}
+.nav-tab svg{width:14px;height:14px}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.nav-badge{font-size:11px;padding:3px 10px;border-radius:20px;border:1px solid;font-weight:600;display:flex;align-items:center;gap:5px}
+.nb-live{background:var(--green-bg);color:var(--green);border-color:rgba(0,230,118,.3)}
+.nb-demo{background:var(--amber-bg);color:var(--amber);border-color:rgba(255,179,0,.3)}
+.nb-err{background:var(--red-bg);color:var(--red);border-color:rgba(255,68,68,.3)}
+.pulse{width:6px;height:6px;background:var(--green);border-radius:50%;animation:blink 1.4s infinite;flex-shrink:0}
+.nav-clock{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.nav-user{background:var(--bg3);border:1px solid var(--border);padding:5px 12px;border-radius:20px;font-size:12px;color:var(--text);cursor:pointer}
+.nav-user:hover{border-color:var(--red);color:var(--red)}
+
+/* PAGES */
+.page{display:none;overflow-y:auto;height:100%;padding:20px 24px}
+.page.active{display:block}
+.ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.ph-title{font-family:var(--cond);font-size:26px;font-weight:800;letter-spacing:.5px}
+.ph-sub{font-size:12px;color:var(--muted);margin-top:2px}
+
+/* STAT CARDS */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.sc-orange::before{background:var(--orange)}.sc-green::before{background:var(--green)}
+.sc-amber::before{background:var(--amber)}.sc-red::before{background:var(--red)}
+.sc-label{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.8px;text-transform:uppercase;margin-bottom:8px}
+.sc-val{font-size:28px;font-weight:800;font-family:var(--cond);line-height:1}
+.sc-sub{font-size:11px;color:var(--dim);margin-top:4px}
+
+/* TABLE */
+.table-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:20px}
+.table-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--border)}
+.table-title{font-size:14px;font-weight:700}
+table{width:100%;border-collapse:collapse}
+th{padding:10px 14px;text-align:left;font-size:10px;font-weight:700;color:var(--dim);letter-spacing:1px;text-transform:uppercase;border-bottom:1px solid var(--border);background:var(--bg3)}
+td{padding:11px 14px;font-size:13px;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--bg3)}
+.badge{display:inline-block;font-size:10px;font-weight:700;padding:3px 9px;border-radius:5px;letter-spacing:.3px;text-transform:uppercase}
+.bg{background:var(--green-bg);color:var(--green)}.ba{background:var(--amber-bg);color:var(--amber)}
+.br{background:var(--red-bg);color:var(--red)}.bb{background:var(--blue-bg);color:var(--blue)}
+.bo{background:var(--orange-bg);color:var(--orange)}.bd{background:var(--bg4);color:var(--dim)}
+
+/* BUTTONS */
+.btn{background:transparent;border:1px solid var(--border2);color:var(--muted);padding:7px 13px;border-radius:7px;cursor:pointer;font-size:12px;font-weight:600;font-family:var(--font);transition:all .15s;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:var(--bg3);color:var(--text)}
+.btn-primary{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn-primary:hover{opacity:.88;background:var(--orange);color:#fff}
+.btn-sm{padding:5px 10px;font-size:11px}
+
+/* FILTER PILLS */
+.filter-bar{display:flex;align-items:center;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.pill{background:var(--bg3);border:1px solid var(--border);color:var(--muted);padding:5px 12px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+.pill:hover,.pill.active{background:var(--orange-bg);border-color:rgba(255,107,43,.4);color:var(--orange)}
+
+/* MODALS */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;display:none;align-items:center;justify-content:center}
+.modal-bg.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:12px;padding:28px;width:520px;max-width:94vw;max-height:90vh;overflow-y:auto}
+.modal-title{font-family:var(--cond);font-size:20px;font-weight:700;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between}
+.modal-close{background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer}
+.modal-close:hover{color:var(--red)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.form-group{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.form-label{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.6px;text-transform:uppercase}
+.form-input,.form-select{background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:9px 11px;color:var(--text);font-size:13px;font-family:var(--font);outline:none;transition:border .15s;width:100%}
+.form-input:focus,.form-select:focus{border-color:var(--orange)}
+.form-select option{background:var(--bg3)}
+.modal-footer{display:flex;gap:8px;margin-top:18px;justify-content:flex-end}
+
+/* ELD PAGE */
+#page-eld{padding:0;display:none;overflow:hidden;height:100%}
+#page-eld.active{display:flex;flex-direction:column}
+.eld-nav{background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 16px;gap:10px;flex-shrink:0;height:46px}
+.eld-title{font-family:var(--cond);font-size:16px;font-weight:700}
+.eld-badge{font-size:11px;padding:3px 10px;border-radius:20px;border:1px solid;font-weight:600;display:flex;align-items:center;gap:5px}
+.eb-live{background:var(--green-bg);color:var(--green);border-color:rgba(0,230,118,.3)}
+.eb-demo{background:var(--amber-bg);color:var(--amber);border-color:rgba(255,179,0,.3)}
+.eb-err{background:var(--red-bg);color:var(--red);border-color:rgba(255,68,68,.3)}
+.eld-main{display:grid;grid-template-columns:200px 1fr 265px;overflow:hidden;flex:1;min-height:0}
+.eld-sidebar{background:var(--bg2);border-right:1px solid var(--border);overflow-y:auto}
+.eld-sb-head{padding:10px 12px 5px;font-size:10px;font-weight:700;color:var(--dim);letter-spacing:1.5px;text-transform:uppercase}
+.truck-item{display:flex;align-items:center;padding:8px 12px;cursor:pointer;border-left:3px solid transparent;transition:all .15s;gap:8px}
+.truck-item:hover,.truck-item.active{background:var(--bg3);border-left-color:var(--orange)}
+.ti-icon{width:24px;height:24px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.ti-info{flex:1;min-width:0}
+.ti-id{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ti-sub{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sdot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.s-driving{background:var(--green)}.s-rest{background:var(--amber)}
+.s-off{background:var(--dim)}.s-violation{background:var(--red);animation:blink 1s infinite}
+.eld-map-area{display:flex;flex-direction:column;overflow:hidden}
+.eld-toolbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:6px 12px;display:flex;align-items:center;gap:7px;flex-shrink:0}
+.eld-map-wrap{flex:1;position:relative;background:#1a1f2e;overflow:hidden;min-height:0}
+#gmap{width:100%!important;height:100%!important;min-height:400px;background:#1a1f2e}
+#eld-canvas{position:absolute;inset:0;width:100%;height:100%}
+.eld-fleet-bar{background:var(--bg2);border-top:1px solid var(--border);padding:6px 12px;display:flex;align-items:center;gap:14px;flex-shrink:0;font-size:11px}
+.fstat{display:flex;align-items:center;gap:4px;color:var(--muted)}
+.fnum{font-size:13px;font-weight:700;font-family:var(--mono);color:var(--text);margin-right:2px}
+.eld-detail{background:var(--bg2);border-left:1px solid var(--border);overflow-y:auto;padding:12px}
+.ed-hdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
+.ed-title{font-size:15px;font-weight:700;font-family:var(--cond)}
+.ed-sub{font-size:10px;color:var(--muted);margin-top:1px}
+.ed-sec{font-size:10px;font-weight:700;color:var(--dim);letter-spacing:1.5px;text-transform:uppercase;margin:12px 0 6px}
+.ed-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+.ed-card{background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:8px}
+.ed-lbl{font-size:10px;color:var(--muted);margin-bottom:2px}
+.ed-val{font-size:16px;font-weight:700;font-family:var(--mono);line-height:1.2}
+.hos-wrap{background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:8px;margin-bottom:6px}
+.hos-lbl{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-bottom:4px}
+.hos-bar{height:6px;background:var(--bg);border-radius:3px;overflow:hidden}
+.hos-fill{height:100%;border-radius:3px;transition:width .6s}
+.etag{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;text-transform:uppercase}
+.eg{background:var(--green-bg);color:var(--green)}.ea{background:var(--amber-bg);color:var(--amber)}
+.er{background:var(--red-bg);color:var(--red)}.ed_{background:var(--bg4);color:var(--dim);border:1px solid var(--border)}
+.eal{display:flex;align-items:flex-start;gap:7px;padding:7px;background:var(--bg3);border:1px solid var(--border);border-radius:6px;margin-bottom:5px}
+.eai{width:18px;height:18px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;font-weight:700}
+.eat{font-size:11px;line-height:1.4}.eas{font-size:10px;color:var(--muted);margin-top:1px}
+.dispatch-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+::-webkit-scrollbar{width:3px;height:3px}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.page.active{animation:fadeIn .2s ease}
+
+/* ── PERFORMANCE PAGE ── */
+.perf-grid{display:grid;grid-template-columns:220px 1fr;gap:16px;height:calc(100vh - 130px)}
+.perf-sidebar{display:flex;flex-direction:column;gap:8px}
+.driver-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;cursor:pointer;transition:all .15s}
+.driver-card:hover,.driver-card.active{border-color:var(--orange);background:var(--bg3)}
+.dc-name{font-weight:700;font-size:13px}
+.dc-truck{font-size:11px;color:var(--muted);margin-top:1px;font-family:var(--mono)}
+.dc-money{font-size:15px;font-weight:800;color:var(--green);font-family:var(--cond);margin-top:4px}
+.perf-main{overflow-y:auto}
+.week-picker{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.week-picker button{background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:6px 12px;border-radius:7px;cursor:pointer;font-size:13px;font-family:var(--font)}
+.week-picker button:hover{border-color:var(--orange)}
+.week-label{font-family:var(--mono);font-size:12px;color:var(--muted);flex:1;text-align:center}
+.perf-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px}
+.ps-card{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:12px}
+.ps-label{font-size:10px;font-weight:700;color:var(--dim);letter-spacing:.8px;text-transform:uppercase;margin-bottom:5px}
+.ps-val{font-size:20px;font-weight:800;font-family:var(--cond);line-height:1}
+.ps-sub{font-size:10px;color:var(--dim);margin-top:3px}
+.load-history{background:var(--bg2);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:14px}
+.detention-tag{background:rgba(255,107,43,.15);border:1px solid rgba(255,107,43,.4);color:var(--orange);font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px}
+
+/* ── IFTA PAGE ── */
+.ifta-controls{display:flex;gap:10px;align-items:center;margin-bottom:16px;flex-wrap:wrap}
+.ifta-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.ifta-state-table{background:var(--bg2);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.mpg-bar{height:5px;background:var(--bg4);border-radius:3px;margin-top:4px;overflow:hidden}
+.mpg-fill{height:100%;background:var(--cyan);border-radius:3px;transition:width .5s}
+
+/* ── RATE CON PAGE ── */
+.ratecon-layout{display:grid;grid-template-columns:1fr 1fr;gap:16px;height:calc(100vh - 130px)}
+.upload-zone{border:2px dashed var(--border2);border-radius:12px;padding:32px;text-align:center;cursor:pointer;transition:all .2s;background:var(--bg3)}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--orange);background:var(--orange-bg)}
+.upload-icon{font-size:36px;margin-bottom:8px}
+.upload-title{font-size:14px;font-weight:700;margin-bottom:4px}
+.upload-sub{font-size:12px;color:var(--muted)}
+.ai-result{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px;flex:1;overflow-y:auto}
+.ai-field{display:flex;flex-direction:column;gap:3px;margin-bottom:10px}
+.ai-label{font-size:10px;font-weight:700;color:var(--dim);letter-spacing:.8px;text-transform:uppercase}
+.ai-val{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:8px 10px;font-size:13px;color:var(--text)}
+.ai-val input{background:transparent;border:none;outline:none;color:var(--text);font-size:13px;font-family:var(--font);width:100%}
+.ai-thinking{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;padding:20px}
+.ai-dot{width:8px;height:8px;border-radius:50%;background:var(--orange);animation:blink .8s infinite}
+.ai-dot:nth-child(2){animation-delay:.2s}.ai-dot:nth-child(3){animation-delay:.4s}
+.pdf-preview{width:100%;height:300px;border:1px solid var(--border);border-radius:8px;background:var(--bg4);margin-bottom:12px;overflow:hidden}
+.ratecon-list{background:var(--bg2);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+
+.stop-block{background:var(--bg4);border-left:3px solid var(--cyan);border-radius:0 6px 6px 0;padding:10px 12px;margin-bottom:8px;position:relative}
+.stop-remove{position:absolute;top:8px;right:8px;background:none;border:none;color:var(--dim);cursor:pointer;font-size:14px;line-height:1}
+.stop-remove:hover{color:var(--red)}
+</style>
+<link href="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.css" rel="stylesheet">
+<script src="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.js"></script>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen" style="display:none!important">
+  <div class="login-wrap">
+    <div class="login-brand">
+      <div>
+        <div class="brand-logo" style="display:flex;flex-direction:column;gap:8px">
+          <svg width="56" height="56" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="56" height="56" rx="10" fill="#1a1f2e"/>
+            <rect x="4" y="4" width="48" height="48" rx="8" fill="white"/>
+            <path d="M8 20 Q12 14 28 14 Q44 14 48 20" stroke="#1a1f2e" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+            <path d="M12 23 Q16 18 28 18 Q40 18 44 23" stroke="#1a1f2e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            <path d="M22 24 L28 42 L34 24" stroke="#1a1f2e" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          FRAGMENT<br><span>LOGISTICS</span>
+        </div>
+        <div class="brand-tagline">Operations Platform — ELD Connected</div>
+      </div>
+      <div class="brand-feats">
+        <div class="brand-feat"><div class="fdot" style="background:var(--orange)"></div>Load & dispatch management</div>
+        <div class="brand-feat"><div class="fdot" style="background:var(--green)"></div>Live GPS from Optima ELD</div>
+        <div class="brand-feat"><div class="fdot" style="background:var(--blue)"></div>Real-time HOS compliance</div>
+        <div class="brand-feat"><div class="fdot" style="background:var(--amber)"></div>Driver roster & dispatch board</div>
+      </div>
+    </div>
+    <div class="login-form">
+      <div class="lf-title">Sign In</div>
+      <div class="lf-sub">Enter your Optima ELD credentials to access Fragment Logistics.</div>
+
+      <!-- Proxy status -->
+      <div class="srv-box">
+        <div class="srv-row">
+          <div class="srv-dot srv-check" id="srv-dot"></div>
+          <span class="srv-label" id="srv-label">Connecting to cloud proxy…</span>
+        </div>
+        <div class="srv-sub" id="srv-sub">Reaching fragment-eld-proxy.onrender.com</div>
+      </div>
+
+      <div class="lf-err" id="lf-err"></div>
+      <label class="lf-label">Optima ELD Username / Email</label>
+      <input class="lf-input" id="li-user" type="text" placeholder="fragmentlogisticsinfo@gmail.com" autocomplete="username">
+      <label class="lf-label">Password</label>
+      <input class="lf-input" id="li-pass" type="password" placeholder="••••••••" autocomplete="current-password">
+      <button class="lf-btn" id="lf-btn" onclick="doLogin()">Sign In & Pull Live ELD Data</button>
+      <button class="lf-demo" id="lf-skip" onclick="doLoginSkipProxy()" style="margin-top:6px">⚡ Proxy slow? Enter anyway</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" style="height:100vh;grid-template-rows:54px 1fr;display:grid;overflow:hidden">
+  <div class="nav">
+    <div class="nav-logo" style="display:flex;align-items:center;gap:8px">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="28" height="28" rx="5" fill="#1a1f2e"/>
+        <rect x="2" y="2" width="24" height="24" rx="4" fill="white"/>
+        <path d="M4 10 Q6 7.5 14 7.5 Q22 7.5 24 10" stroke="#1a1f2e" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        <path d="M6 11.5 Q8 9.5 14 9.5 Q20 9.5 22 11.5" stroke="#1a1f2e" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+        <path d="M11 12 L14 20.5 L17 12" stroke="#1a1f2e" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      FRAG<span>OPS</span>
+    </div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="showPage('dashboard',this)">
+        <svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>Dashboard</button>
+      <button class="nav-tab" onclick="showPage('loads',this)">
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 3h12v2H2zM2 7h12v2H2zM2 11h8v2H2z"/></svg>Loads</button>
+      <button class="nav-tab" onclick="showPage('dispatch',this)">
+        <svg viewBox="0 0 16 16" fill="currentColor"><circle cx="4" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><path d="M2 12H1V5l3-4h7l2 3v4h1v4h-2M4 5h4V3H5L4 5z"/></svg>Dispatch</button>
+      <button class="nav-tab" onclick="showPage('drivers',this)">
+        <svg viewBox="0 0 16 16" fill="currentColor"><circle cx="8" cy="5" r="3"/><path d="M2 14c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg>Drivers</button>
+      <button class="nav-tab" onclick="showPage('eld',this)">
+        <svg viewBox="0 0 16 16" fill="currentColor"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 4v4l3 2" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>ELD / Live Map</button>
+      <button class="nav-tab" onclick="showPage('performance',this)">
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M1 12l4-4 3 3 4-5 3 3V14H1z"/></svg>Performance</button>
+      <button class="nav-tab" onclick="showPage('ifta',this)">
+        <svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="2" width="14" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M5 6h6M5 9h4" stroke="currentColor" stroke-width="1.3"/></svg>IFTA</button>
+      <button class="nav-tab" onclick="showPage('ratecon',this)">
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M3 1h7l3 3v11H3z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M10 1v3h3M5 7h6M5 10h4" stroke="currentColor" stroke-width="1.3"/></svg>Rate Con</button>
+    </div>
+    <div class="nav-right">
+      <span style="font-size:11px;font-family:var(--mono);color:var(--dim)" id="eld-status-bar">ELD: checking…</span>
+      <button class="btn btn-sm" onclick="forceReconnect()" style="font-size:11px">⟳ Reconnect ELD</button>
+      <span class="nav-clock" id="nav-clock"></span>
+      <div class="nav-badge nb-demo" id="nav-badge">DEMO</div>
+      <div class="nav-user" id="nav-user" onclick="doLogout()">— Sign out</div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="page active" id="page-dashboard">
+    <div class="ph"><div><div class="ph-title">Operations Overview</div><div class="ph-sub" id="dash-date"></div></div><button class="btn btn-primary" onclick="openAddLoad()">+ New Load</button></div>
+    <div class="stats-row">
+      <div class="stat-card sc-orange"><div class="sc-label">Active Loads</div><div class="sc-val" id="ds-loads">0</div><div class="sc-sub">in transit</div></div>
+      <div class="stat-card sc-green"><div class="sc-label">Trucks Driving</div><div class="sc-val" id="ds-driving">0</div><div class="sc-sub">from ELD</div></div>
+      <div class="stat-card sc-amber"><div class="sc-label">On Duty / Rest</div><div class="sc-val" id="ds-onduty">0</div><div class="sc-sub">from ELD</div></div>
+      <div class="stat-card sc-red"><div class="sc-label">HOS Violations</div><div class="sc-val" id="ds-vio">0</div><div class="sc-sub">from ELD</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="table-wrap">
+        <div class="table-head"><div class="table-title">Recent Loads</div><button class="btn btn-sm" onclick="showPage('loads',document.querySelectorAll('.nav-tab')[1])">View all</button></div>
+        <table><thead><tr><th>Load #</th><th>Route</th><th>Status</th><th>Driver</th></tr></thead><tbody id="dash-loads-body"></tbody></table>
+      </div>
+      <div class="table-wrap">
+        <div class="table-head"><div class="table-title">Live Fleet (ELD)</div><button class="btn btn-sm" onclick="showPage('eld',document.querySelectorAll('.nav-tab')[4])">Live map</button></div>
+        <table><thead><tr><th>Unit</th><th>Driver</th><th>Status</th><th>HOS Left</th></tr></thead><tbody id="dash-fleet-body"></tbody></table>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOADS -->
+  <div class="page" id="page-loads">
+    <div class="ph"><div><div class="ph-title">Load Board</div><div class="ph-sub">All loads for Fragment Logistics</div></div>
+      <div style="display:flex;gap:8px"><button class="btn" onclick="exportLoads()">&#8595; CSV</button><button class="btn btn-primary" onclick="openAddLoad()">+ New Load</button></div></div>
+    <div class="filter-bar">
+      <span style="font-size:12px;color:var(--muted);font-weight:600">Filter:</span>
+      <div class="pill active" onclick="filterLoads('all',this)">All</div>
+      <div class="pill" onclick="filterLoads('pending',this)">Pending</div>
+      <div class="pill" onclick="filterLoads('assigned',this)">Assigned</div>
+      <div class="pill" onclick="filterLoads('at_pickup',this)">At Pickup</div>
+      <div class="pill" onclick="filterLoads('loaded',this)">Loaded</div>
+      <div class="pill" onclick="filterLoads('in_transit',this)">In Transit</div>
+      <div class="pill" onclick="filterLoads('at_delivery',this)">At Delivery</div>
+      <div class="pill" onclick="filterLoads('delivered',this)">Delivered</div>
+      <div class="pill" onclick="filterLoads('cancelled',this)">Cancelled</div>
+      <input id="load-search" placeholder="Search…" style="margin-left:auto;background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:6px 11px;color:var(--text);font-size:12px;font-family:var(--font);outline:none;width:180px" oninput="renderLoadsTable()">
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Load #</th><th>Pickup</th><th>Delivery</th><th>Commodity</th><th>Miles</th><th>Rate</th><th>Driver / Truck</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody id="loads-body"></tbody></table></div>
+  </div>
+
+  <!-- DISPATCH -->
+  <div class="page" id="page-dispatch">
+    <div class="ph"><div><div class="ph-title">Dispatch Board</div><div class="ph-sub">Assign loads to available drivers (ELD data)</div></div></div>
+    <div class="dispatch-grid">
+      <div class="table-wrap"><div class="table-head"><div class="table-title">Unassigned Loads</div></div>
+        <table><thead><tr><th>Load #</th><th>Route</th><th>Miles</th><th>Rate</th><th>Status</th></tr></thead><tbody id="disp-loads-body"></tbody></table></div>
+      <div class="table-wrap"><div class="table-head"><div class="table-title">Available Drivers (Live ELD)</div></div>
+        <table><thead><tr><th>Driver</th><th>Truck</th><th>HOS Left</th><th>Status</th><th></th></tr></thead><tbody id="disp-drivers-body"></tbody></table></div>
+    </div>
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px">
+      <div style="font-family:var(--cond);font-size:14px;font-weight:700;margin-bottom:12px">Quick Dispatch</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end">
+        <div class="form-group" style="margin:0"><div class="form-label">Load</div><select class="form-select" id="disp-load-sel"><option value="">Select load…</option></select></div>
+        <div class="form-group" style="margin:0"><div class="form-label">Driver</div><select class="form-select" id="disp-driver-sel"><option value="">Select driver…</option></select></div>
+        <button class="btn btn-primary" onclick="quickDispatch()">Dispatch ›</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DRIVERS -->
+  <div class="page" id="page-drivers">
+    <div class="ph"><div><div class="ph-title">Driver Roster</div><div class="ph-sub">CDL drivers with live ELD status</div></div><button class="btn btn-primary" onclick="openAddDriver()">+ Add Driver</button></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Driver</th><th>CDL #</th><th>Truck</th><th>Phone</th><th>Status (ELD)</th><th>HOS Remaining</th><th>Actions</th></tr></thead>
+      <tbody id="drivers-body"></tbody></table></div>
+  </div>
+
+  <!-- ELD -->
+  <div class="page" id="page-eld" style="padding:0;overflow:hidden">
+    <div class="eld-nav">
+      <div class="eld-title">ELD Live Map</div>
+      <div class="eld-badge eb-demo" id="eld-badge">DEMO MODE</div>
+      <div style="margin-left:auto;display:flex;gap:6px;align-items:center">
+        <button class="btn btn-sm active" id="ef-all" onclick="setEF('all',this)">All</button>
+        <button class="btn btn-sm" id="ef-drv" onclick="setEF('driving',this)">Driving</button>
+        <button class="btn btn-sm" id="ef-vio" onclick="setEF('violation',this)">Alerts</button>
+        <button class="btn btn-sm" onclick="eldFetchAll()" style="margin-left:4px">&#8635; Sync Now</button>
+        <span style="font-size:11px;color:var(--dim)">Synced: <span id="eld-sync">--</span></span>
+      </div>
+    </div>
+    <div class="eld-main">
+      <div class="eld-sidebar">
+        <div class="eld-sb-head">Fleet — <span id="eld-count">0</span> units</div>
+        <div id="eld-list"></div>
+      </div>
+      <div class="eld-map-area">
+        <div class="eld-map-wrap">
+          <div id="gmap" style="width:100%;height:100%;background:#060810;"></div>
+        </div>
+        <div class="eld-fleet-bar">
+          <div class="fstat"><div class="sdot s-driving"></div><span class="fnum" id="ec-d">0</span>Driving</div>
+          <div class="fstat"><div class="sdot s-rest"></div><span class="fnum" id="ec-r">0</span>On duty</div>
+          <div class="fstat"><div class="sdot s-off"></div><span class="fnum" id="ec-o">0</span>Off duty</div>
+          <div class="fstat"><div class="sdot s-violation"></div><span class="fnum" id="ec-v">0</span>Violations</div>
+        </div>
+      </div>
+      <div class="eld-detail" id="eld-detail">
+        <div style="padding:20px;text-align:center;color:var(--dim);font-size:12px;margin-top:40px">Select a truck from the list to view ELD details</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+  <!-- PERFORMANCE PAGE -->
+  <div class="page" id="page-performance">
+    <div class="ph">
+      <div><div class="ph-title">Driver Performance</div><div class="ph-sub">Weekly stats — Mon 7am → Sun midnight</div></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn" onclick="exportPerfCSV()">&#8595; Export CSV</button>
+      </div>
+    </div>
+    <div class="perf-grid">
+      <div class="perf-sidebar" id="perf-driver-list"></div>
+      <div class="perf-main" id="perf-main">
+        <div style="text-align:center;padding:60px;color:var(--dim)">Select a driver to view weekly performance</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- IFTA PAGE -->
+  <div class="page" id="page-ifta">
+    <div class="ph">
+      <div><div class="ph-title">IFTA Report</div><div class="ph-sub" id="ifta-sub">ELD miles + RC routes + fuel logs — precise state breakdown</div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" onclick="exportIFTA()">&#8595; Export CSV</button>
+        <button class="btn" onclick="exportIFTAPDF()">&#8595; Print / PDF</button>
+        <button class="btn btn-primary" onclick="generateIFTA()">&#9889; Generate from ELD + RC</button>
+      </div>
+    </div>
+    <div class="ifta-controls">
+      <select class="form-select" id="ifta-quarter" style="width:140px" onchange="renderIFTA()">
+        <option value="Q1-2025">Q1 2025</option><option value="Q2-2025">Q2 2025</option>
+        <option value="Q3-2025">Q3 2025</option><option value="Q4-2025">Q4 2025</option>
+        <option value="Q1-2026" selected>Q1 2026</option><option value="Q2-2026">Q2 2026</option>
+      </select>
+      <select class="form-select" id="ifta-truck" style="width:140px" onchange="renderIFTA()">
+        <option value="all">All Trucks</option>
+      </select>
+      <label style="display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);cursor:pointer"><input type="checkbox" id="ifta-use-rc" checked onchange="renderIFTA()"> RC Routes</label>
+      <label style="display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);cursor:pointer"><input type="checkbox" id="ifta-use-eld" checked onchange="renderIFTA()"> ELD Miles</label>
+      <label style="display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);cursor:pointer"><input type="checkbox" id="ifta-use-fuel" checked onchange="renderIFTA()"> Fuel Logs</label>
+      <div style="margin-left:auto;font-size:11px;color:var(--dim)" id="ifta-sync-time">—</div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px">
+      <div class="stat-card sc-orange"><div class="sc-label">Total Miles</div><div class="sc-val" id="ifta-total-miles">0</div><div class="sc-sub">all sources</div></div>
+      <div class="stat-card sc-green"><div class="sc-label">RC Miles</div><div class="sc-val" id="ifta-rc-miles">0</div><div class="sc-sub">rate confirmations</div></div>
+      <div class="stat-card sc-cyan"><div class="sc-label">Total Gallons</div><div class="sc-val" id="ifta-total-gal">0</div><div class="sc-sub">fuel purchased</div></div>
+      <div class="stat-card sc-green"><div class="sc-label">Fleet MPG</div><div class="sc-val" id="ifta-mpg">—</div><div class="sc-sub">this period</div></div>
+      <div class="stat-card sc-amber"><div class="sc-label">States</div><div class="sc-val" id="ifta-states">0</div><div class="sc-sub">jurisdictions</div></div>
+    </div>
+    <div id="ifta-quality-bar" style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:12px;color:var(--muted)">Generate report to see data quality summary.</div>
+    <div class="ifta-state-table" style="margin-bottom:14px">
+      <div class="table-head" style="flex-wrap:wrap;gap:8px">
+        <div class="table-title">IFTA State Breakdown</div>
+        <div style="font-size:11px;color:var(--dim)">Net tax = gallons used in state × rate − gallons purchased in state × rate</div>
+      </div>
+      <table><thead><tr><th>State</th><th>Total Miles</th><th>RC Miles</th><th>ELD Miles</th><th>Gal Purchased</th><th>Gal Used (calc)</th><th>Net Tax ±</th><th>Tax Rate</th><th>Trucks</th></tr></thead>
+      <tbody id="ifta-body"></tbody>
+      <tfoot id="ifta-foot"></tfoot>
+    </table></div>
+    <div class="table-wrap" style="margin-bottom:14px">
+      <div class="table-head"><div class="table-title">RC Load Routes — Miles per State</div></div>
+      <table><thead><tr><th>Load #</th><th>Truck</th><th>Driver</th><th>Origin → Dest</th><th>RC Miles</th><th>States Crossed</th><th>Pickup Date</th></tr></thead>
+      <tbody id="ifta-rc-body"></tbody></table>
+    </div>
+    <div class="table-wrap" style="margin-bottom:14px">
+      <div class="table-head"><div class="table-title">ELD Odometer Entries — Per Truck</div><button class="btn btn-sm" onclick="addELDMileEntry()">+ Add Entry</button></div>
+      <table><thead><tr><th>Date</th><th>Truck</th><th>Driver</th><th>Start Odo</th><th>End Odo</th><th>Miles</th><th>States</th><th>Notes</th><th></th></tr></thead>
+      <tbody id="eld-miles-body"></tbody></table>
+    </div>
+    <div class="table-wrap">
+      <div class="table-head"><div class="table-title">Fuel Stop Log</div><button class="btn btn-sm" onclick="addManualFuel()">+ Add Stop</button></div>
+      <table><thead><tr><th>Date</th><th>Truck</th><th>State</th><th>Gallons</th><th>Price/Gal</th><th>Total</th><th>Odometer</th><th></th></tr></thead>
+      <tbody id="fuel-log-body"></tbody></table>
+    </div>
+  </div>
+  <!-- RATE CONFIRMATION PAGE -->
+  <div class="page" id="page-ratecon">
+    <div class="ph">
+      <div><div class="ph-title">Rate Confirmations</div><div class="ph-sub">Upload & AI-read rate cons — auto-create loads</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+      <!-- Upload zone -->
+      <div>
+        <div class="upload-zone" id="upload-zone" onclick="document.getElementById('rc-file-input').click()" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="handleRCDrop(event)">
+          <div class="upload-icon">📄</div>
+          <div class="upload-title">Drop Rate Confirmation Here</div>
+          <div class="upload-sub">PDF or image — AI will extract all details</div>
+          <input type="file" id="rc-file-input" accept=".pdf,.png,.jpg,.jpeg" style="display:none" onchange="handleRCUpload(this)">
+        </div>
+        <div id="pdf-preview-wrap" style="display:none;margin-top:12px">
+          <canvas id="pdf-canvas" style="width:100%;border:1px solid var(--border);border-radius:8px;background:var(--bg4)"></canvas>
+        </div>
+      </div>
+      <!-- AI result panel -->
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div id="ai-status" style="display:none" class="ai-thinking">
+          <div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div>
+          <span>AI reading rate confirmation…</span>
+        </div>
+        <div id="rc-form" style="display:none">
+          <div style="font-family:var(--cond);font-size:16px;font-weight:700;margin-bottom:12px;color:var(--orange)">✓ AI Extracted — Review & Confirm</div>
+          <div class="form-row">
+            <div class="ai-field"><div class="ai-label">Load / BOL #</div><div class="ai-val"><input id="rc-loadnum" placeholder="—"></div></div>
+            <div class="ai-field"><div class="ai-label">Broker / Carrier</div><div class="ai-val"><input id="rc-broker" placeholder="—"></div></div>
+          </div>
+          <div class="form-row">
+            <div class="ai-field"><div class="ai-label">Truck #</div><div class="ai-val"><input id="rc-trucknum" placeholder="—"></div></div>
+            <div class="ai-field"><div class="ai-label">Trailer #</div><div class="ai-val"><input id="rc-trailernum" placeholder="—"></div></div>
+          </div>
+          <div class="form-row">
+            <div class="ai-field"><div class="ai-label">Pickup Address (full)</div><div class="ai-val"><input id="rc-origin" placeholder="—"></div></div>
+            <div class="ai-field"><div class="ai-label">Shipper Name</div><div class="ai-val"><input id="rc-origin-name" placeholder="—"></div></div>
+          </div>
+          <div class="form-row">
+            <div class="ai-field"><div class="ai-label">Pickup Appt Date & Time</div><div class="ai-val"><input id="rc-pickup-dt" placeholder="—"></div></div>
+            <div class="ai-field"><div class="ai-label">PO / Ref #</div><div class="ai-val"><input id="rc-po" placeholder="—"></div></div>
+          </div>
+          <div class="form-row">
+            <div class="ai-field"><div class="ai-label">Delivery Address (full)</div><div class="ai-val"><input id="rc-dest" placeholder="—"></div></div>
+            <div class="ai-field"><div class="ai-label">Consignee Name</div><div class="ai-val"><input id="rc-dest-name" placeholder="—"></div></div>
+          </div>
+          <div class="form-row">
+            <div class="ai-field"><div class="ai-label">Delivery Appt Date & Time</div><div class="ai-val"><input id="rc-deliver-dt" placeholder="—"></div></div>
+            <div class="ai-field"><div class="ai-label">Commodity</div><div class="ai-val"><input id="rc-commodity" placeholder="—"></div></div>
+          </div>
+          <div class="form-row">
+            <div class="ai-field"><div class="ai-label">Weight (lbs)</div><div class="ai-val"><input id="rc-weight" placeholder="—"></div></div>
+            <div class="ai-field"><div class="ai-label">Pieces / Pallets</div><div class="ai-val"><input id="rc-pieces" placeholder="—"></div></div>
+          </div>
+          <div class="form-row">
+            <div class="ai-field"><div class="ai-label">Total Rate ($)</div><div class="ai-val"><input id="rc-rate" placeholder="—"></div></div>
+            <div class="ai-field"><div class="ai-label">Fuel Surcharge ($)</div><div class="ai-val"><input id="rc-fsc" placeholder="—"></div></div>
+          </div>
+          <div class="form-row">
+            <div class="ai-field"><div class="ai-label">Driver Pay ($)</div><div class="ai-val"><input id="rc-driver-pay" placeholder="—"></div></div>
+            <div class="ai-field"><div class="ai-label">Miles</div><div class="ai-val"><input id="rc-miles" placeholder="—"></div></div>
+          </div>
+          <div class="form-row">
+            <div class="ai-field"><div class="ai-label">Detention Rate ($/hr)</div><div class="ai-val"><input id="rc-detention-rate" placeholder="—"></div></div>
+            <div class="ai-field"><div class="ai-label">Assign Driver</div><div class="ai-val" style="padding:0"><select id="rc-driver" style="background:transparent;border:none;outline:none;color:var(--text);font-size:13px;font-family:var(--font);width:100%;padding:8px 10px"><option value="">Select driver…</option></select></div></div>
+          </div>
+          <div class="ai-field" style="margin-bottom:10px"><div class="ai-label">Notes / Special Instructions</div><div class="ai-val"><input id="rc-notes" placeholder="—"></div></div>
+          <div style="display:flex;gap:8px;margin-top:4px">
+            <button class="btn btn-primary" onclick="createLoadFromRC()">✓ Create Load</button>
+            <button class="btn" onclick="clearRC()">✕ Clear</button>
+          </div>
+        </div>
+        <div id="rc-empty" style="color:var(--dim);font-size:13px;padding:20px;text-align:center">Upload a rate confirmation to get started</div>
+      </div>
+    </div>
+    <!-- Saved rate cons list -->
+    <div class="ratecon-list">
+      <div class="table-head"><div class="table-title">Saved Rate Confirmations</div></div>
+      <table><thead><tr><th>Load #</th><th>Broker</th><th>Origin → Dest</th><th>Rate</th><th>Driver Pay</th><th>Driver</th><th>Pickup</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody id="ratecon-body"></tbody></table>
+    </div>
+  </div>
+
+<!-- ADD LOAD MODAL -->
+<div class="modal-bg" id="modal-load">
+  <div class="modal" style="width:580px">
+    <div class="modal-title">
+      <span id="modal-load-title">New Load</span>
+      <button class="modal-close" onclick="closeModal('modal-load')">&#10005;</button>
+    </div>
+    <!-- Rate Con Upload Strip -->
+    <div style="background:var(--bg4);border:1px dashed var(--border2);border-radius:8px;padding:10px 14px;margin-bottom:14px;display:flex;align-items:center;gap:10px">
+      <span style="font-size:11px;color:var(--muted);font-weight:600">📄 RATE CON:</span>
+      <button class="btn btn-sm" onclick="document.getElementById('modal-rc-file').click()" style="color:var(--orange);border-color:rgba(255,107,43,.4)">Upload PDF / Image — AI fills form</button>
+      <input type="file" id="modal-rc-file" accept=".pdf,.png,.jpg,.jpeg" style="display:none" onchange="modalReadRC(this)">
+      <span id="modal-rc-status" style="font-size:11px;color:var(--dim)">or fill manually below</span>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><div class="form-label">Load #</div><input class="form-input" id="f-loadnum" placeholder="FL-001"></div>
+      <div class="form-group"><div class="form-label">Broker / Carrier</div><input class="form-input" id="f-broker" placeholder="XPO Logistics"></div>
+    </div>
+    <!-- Pickup stop -->
+    <div style="background:var(--bg4);border-left:3px solid var(--orange);border-radius:0 6px 6px 0;padding:10px 12px;margin-bottom:10px">
+      <div style="font-size:10px;font-weight:700;color:var(--orange);letter-spacing:1px;margin-bottom:6px">📍 PICKUP (STOP 1)</div>
+      <div class="form-row" style="margin:0">
+        <div class="form-group" style="margin:0"><div class="form-label">Pickup Address</div><input class="form-input" id="f-origin" placeholder="123 Main St, Chicago, IL 60601"></div>
+        <div class="form-group" style="margin:0"><div class="form-label">Shipper Name</div><input class="form-input" id="f-origin-name" placeholder="ABC Warehouse"></div>
+      </div>
+      <div class="form-row" style="margin-top:8px;margin-bottom:0">
+        <div class="form-group" style="margin:0"><div class="form-label">Pickup Appt</div><input class="form-input" id="f-pickup" placeholder="03/20/2026 08:00"></div>
+        <div class="form-group" style="margin:0"><div class="form-label">PO / Ref #</div><input class="form-input" id="f-po"></div>
+      </div>
+    </div>
+
+    <!-- Delivery stops container -->
+    <div id="f-stops-container"></div>
+    <button type="button" onclick="addDeliveryStop()" class="btn btn-sm" style="margin-bottom:10px;color:var(--cyan);border-color:rgba(0,212,255,.3)">+ Add Delivery Stop</button>
+
+    <div class="form-row">
+      <div class="form-group"><div class="form-label">Miles</div><input class="form-input" id="f-miles" type="number" placeholder="920"></div>
+      <div class="form-group"><div class="form-label">Commodity</div><input class="form-input" id="f-commodity" placeholder="General Freight"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><div class="form-label">Rate ($)</div><input class="form-input" id="f-rate" type="number" placeholder="2400"></div>
+      <div class="form-group"><div class="form-label">Driver Pay ($)</div><input class="form-input" id="f-driver-pay" type="number" placeholder="800"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><div class="form-label">Assign Driver</div><select class="form-select" id="f-driver" onchange="autoFillTruck(this.value)"><option value="">Unassigned</option></select></div>
+      <div class="form-group"><div class="form-label">Weight (lbs)</div><input class="form-input" id="f-weight" type="number" placeholder="42000"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><div class="form-label">Truck #</div><input class="form-input" id="f-truck" placeholder="TRK-001"></div>
+      <div class="form-group"><div class="form-label">Trailer #</div><input class="form-input" id="f-trailer" placeholder="TRL-001"></div>
+    </div>
+    <div class="form-group"><div class="form-label">Notes / Special Instructions</div><input class="form-input" id="f-notes" placeholder="Detention rate, lumper, hazmat…"></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('modal-load')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveLoad()">Save Load</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD DRIVER MODAL -->
+<div class="modal-bg" id="modal-driver">
+  <div class="modal">
+    <div class="modal-title">Add Driver <button class="modal-close" onclick="closeModal('modal-driver')">&#10005;</button></div>
+    <div class="form-row">
+      <div class="form-group"><div class="form-label">First Name</div><input class="form-input" id="d-first" placeholder="John"></div>
+      <div class="form-group"><div class="form-label">Last Name</div><input class="form-input" id="d-last" placeholder="Smith"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><div class="form-label">CDL Number</div><input class="form-input" id="d-cdl" placeholder="IL-CDL-123456"></div>
+      <div class="form-group"><div class="form-label">Phone</div><input class="form-input" id="d-phone" placeholder="(312) 555-0100"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><div class="form-label">Truck Unit #</div><input class="form-input" id="d-truck" placeholder="TRK-009"></div>
+      <div class="form-group"><div class="form-label">CDL Expiry</div><input class="form-input" id="d-exp" type="date"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('modal-driver')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveDriver()">Add Driver</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════
+//  CONFIG
+// ════════════════════════════════════════════════════
+// ════════════════════════════════════════════════════
+//  ★ YOUR CREDENTIALS — FILL THESE IN ★
+// ════════════════════════════════════════════════════
+const OPTIMA_API_KEY  = 'eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJGcmFnbWVudCBMTEMgREJBIEZyYWdtZW50IExvZ2lzdGljcyIsImp0aSI6ImM4ZjM3Nzc4LTJkYzAtNDhhMS05YmMwLTMwMWQ0ZDc3NmVmZSIsImlzcyI6Ii0xOTg2OTcyOTIyIn0.tK8Qb_nr0l3QN9ITXaQmtUgITABKiKNK_IZnZ3n433cccJvW-qFqmswYyCAlQrTufg2z7VVLa1cejsCrhCR_IA';
+const OPTIMA_USERNAME = 'fragmentlogisticsinfo@gmail.com';
+const OPTIMA_PASSWORD = '12345';
+// ════════════════════════════════════════════════════
+// ── Version guard — clears stale cache from old broken builds ──
+const APP_VERSION = '2.0';
+if(localStorage.getItem('fg_version') !== APP_VERSION){
+  // Clear only internal app state keys, keep user data (loads, drivers, ratecons)
+  // But wipe old broken ratecons/drivers that were saved as empty arrays
+  const savedRC = localStorage.getItem('fg_ratecons');
+  const savedDrivers = localStorage.getItem('fg_drivers');
+  // If they were saved as empty arrays "[]", clear them so fresh data can populate
+  if(savedRC === '[]') localStorage.removeItem('fg_ratecons');
+  if(savedDrivers === '[]') localStorage.removeItem('fg_drivers');
+  localStorage.setItem('fg_version', APP_VERSION);
+}
+
+const ANTHROPIC_API_KEY = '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';
+const AWS_MAP_KEY    = 'v1.public.eyJqdGkiOiIwOWRkNTZlZS03NDAyLTQwMGYtOWMyNC0wMjJhYzNkYWUxNTUifUHmoN9t8aRm4pZpA6dGOkJHYvnpovyvuGuECzAkg5p0KSz8YssEyhjSUSVMsF7e0WXqNLSKu1XyzW5XyB2eJrjNmz1neLDNw0j36fU1U0HwbQOuNSpOy4pPWurPxkzOTTOhqu-HtTU_kY5iLA2xT-oEco0I52w6uJwKIOU9sXHLijZjnrlFCewBhNxZDGzyWpk0xKduS7-Gm0A2VU5q9DqX39Vh6xwZd6JVJcRm9rCHu7SKpmv8_U9G-aIN2nmBx933bf1MnU6kcdjWHIvjd_gOkxJaxQ3xsLObkFE9xVz2Xt4rA-DfMeuEowajp9cP2lG3y0iZL8jyi0YEOy1GhR0.NjAyMWJkZWUtMGMyOS00NmRkLThjZTMtODEyOTkzZTUyMTBi';
+// Set this to your Lambda Function URL after deployment
+// Deploy lambda_function.py → AWS Lambda → Create Function URL
+const LAMBDA_URL = 'https://5rifmu2k6tydrgceyry2wj2q2m0puwkb.lambda-url.us-east-2.on.aws';
+const PROXY_URL  = LAMBDA_URL !== 'PASTE_LAMBDA_URL_HERE' ? LAMBDA_URL : 'https://api.optimaeld.com';
+const OPTIMA_BASE = 'https://api.optimaeld.com';
+// API uses X-Api-Key header — no login step needed
+let jwt='apikey', isDemo=false, currentUser='', serverOnline=false;
+let fleet=[], eldSelected=null, eldFilter='all', pollTimer=null, mapAnimGo=false, loadFilter='all';
+let editIdx=-1;
+
+// ── Local storage helpers ─────────────────────────────
+function save(k,v){try{localStorage.setItem('fg_'+k,JSON.stringify(v));}catch(e){}}
+function load(k,d){try{const v=localStorage.getItem('fg_'+k);return v?JSON.parse(v):d;}catch(e){return d;}}
+
+// Keep all localStorage data — drivers and loads persist between sessions
+
+// Start with empty loads and drivers — real drivers come from Optima ELD
+let loads = load('loads', []);
+let drivers = load('drivers', []);
+let ratecons = load('ratecons', []);
+let fuelLogs = load('fuelLogs', []);
+let loadMemory = load('loadMemory', []);
+let perfWeekOffset = 0;
+let perfSelectedDriver = null;
+
+// ════════════════════════════════════════════════════
+//  SERVER CHECK — ping Optima directly with API key
+// ════════════════════════════════════════════════════
+async function checkServer(){
+  const dot=document.getElementById('srv-dot');
+  const lbl=document.getElementById('srv-label');
+  const sub=document.getElementById('srv-sub');
+  const btn=document.getElementById('lf-btn');
+  // Always allow login immediately
+  if(btn){ btn.disabled=false; btn.innerHTML='Sign In & Pull Live ELD Data'; }
+  dot.className='srv-dot srv-check';
+  lbl.textContent='Ready — connecting to Optima ELD';
+  sub.textContent='Direct API connection to api.optimaeld.com';
+  serverOnline=true;
+}
+
+// ════════════════════════════════════════════════════
+//  AUTH — API key only, no login endpoint needed
+// ════════════════════════════════════════════════════
+async function doLogin(){
+  const user=document.getElementById('li-user').value.trim();
+  const pass=document.getElementById('li-pass').value;
+  const errEl=document.getElementById('lf-err');
+  const btn=document.getElementById('lf-btn');
+  if(!user||!pass){showMsg('red','Please enter your username and password.');return;}
+  btn.disabled=true;
+  btn.innerHTML='<span class="spin"></span>Connecting to Optima ELD…';
+  errEl.style.display='none';
+  // Optima uses API key only — no login endpoint needed, go straight in
+  jwt='apikey';
+  sessionStorage.setItem('fg_jwt',jwt);
+  sessionStorage.setItem('fg_user',user);
+  currentUser=user; isDemo=false;
+  showMsg('green','Connecting… loading your live fleet.');
+  setTimeout(()=>launchApp(false),600);
+}
+
+function doLoginSkipProxy(){
+  const user=document.getElementById('li-user').value.trim();
+  const pass=document.getElementById('li-pass').value;
+  if(!user||!pass){showMsg('red','Please enter your username and password.');return;}
+  jwt='apikey';
+  sessionStorage.setItem('fg_jwt',jwt);
+  sessionStorage.setItem('fg_user',user);
+  currentUser=user; isDemo=false;
+  showMsg('green','Skipping proxy check — connecting directly…');
+  setTimeout(()=>launchApp(false),400);
+}
+function showMsg(type,msg){
+  const e=document.getElementById('lf-err');
+  e.className='lf-err '+type; e.innerHTML=msg; e.style.display='block';
+}
+function useDemoData(){isDemo=true;jwt='';currentUser='demo';launchApp(true);}
+function doLogout(){
+  sessionStorage.clear(); jwt=''; currentUser=''; fleet=[]; isDemo=false;
+  if(pollTimer)clearInterval(pollTimer);
+  document.getElementById('app').style.cssText='display:none!important';
+  document.getElementById('login-screen').style.cssText='display:flex!important;align-items:center;justify-content:center';
+  document.getElementById('li-pass').value='';
+  document.getElementById('lf-err').style.display='none';
+  document.getElementById('lf-btn').disabled=false;
+  document.getElementById('lf-btn').innerHTML='Sign In & Pull Live ELD Data';
+  checkServer();
+}
+
+function launchApp(demo){
+  isDemo=demo;
+  const ls=document.getElementById('login-screen');
+  ls.style.cssText='display:none!important';
+  const app=document.getElementById('app');
+  app.style.cssText='display:grid!important;height:100vh;grid-template-rows:54px 1fr;overflow:hidden';
+  const u=currentUser.includes('@')?currentUser.split('@')[0]:currentUser||'user';
+  document.getElementById('nav-user').textContent=u+' — Sign out';
+  setNavBadge(demo?'demo':'connecting');
+  renderAll();
+  eldFetchAll();
+  if(pollTimer)clearInterval(pollTimer);
+  pollTimer=setInterval(eldFetchAll,30000);
+  if(!mapAnimGo){mapAnimGo=true;mapLoop();}
+}
+
+// ════════════════════════════════════════════════════
+//  ELD FETCH
+// ════════════════════════════════════════════════════
+function demoFleet(){
+  return[
+    {_isDemo:true,id:'TRK-001',driver:'Driver 1',route:'Chicago → Dallas',status:'driving',speed:62,lat:.38,lng:.28,latReal:41.8781,lngReal:-87.6298,hos:{drive:7.2,remain:2.8,onduty:9.5,cycle:42},cargo:'General Freight',miles:412,eta:'6h 20m',fuel:68,dutyStatus:'Driving',eldSerial:'ELD-001',engineHours:4210,bearing:'S'},
+    {_isDemo:true,id:'TRK-002',driver:'Driver 2',route:'Houston → Memphis',status:'driving',speed:58,lat:.62,lng:.42,latReal:30.2672,lngReal:-97.7431,hos:{drive:5.5,remain:4.5,onduty:7.2,cycle:38},cargo:'Refrigerated',miles:285,eta:'4h 10m',fuel:82,dutyStatus:'Driving',eldSerial:'ELD-002',engineHours:3900,bearing:'NE'},
+    {_isDemo:true,id:'TRK-003',driver:'Driver 3',route:'Atlanta → Nashville',status:'rest',speed:0,lat:.71,lng:.62,latReal:33.7490,lngReal:-84.3880,hos:{drive:10,remain:0,onduty:10,cycle:68},cargo:'Auto Parts',miles:148,eta:'Resting',fuel:45,dutyStatus:'Sleeper Berth',eldSerial:'ELD-003',engineHours:5120,bearing:''},
+    {_isDemo:true,id:'TRK-004',driver:'Driver 4',route:'Columbus → St.Louis',status:'driving',speed:70,lat:.45,lng:.55,latReal:39.9612,lngReal:-82.9988,hos:{drive:3.1,remain:6.9,onduty:4.8,cycle:28},cargo:'Electronics',miles:190,eta:'2h 50m',fuel:91,dutyStatus:'Driving',eldSerial:'ELD-004',engineHours:2800,bearing:'W'},
+    {_isDemo:true,id:'TRK-005',driver:'Driver 5',route:'KC → Denver',status:'violation',speed:0,lat:.28,lng:.33,latReal:39.0997,lngReal:-94.5786,hos:{drive:11.2,remain:0,onduty:14.5,cycle:70},cargo:'Steel Coil',miles:0,eta:'VIOLATION',fuel:33,dutyStatus:'On Duty',eldSerial:'ELD-005',engineHours:6700,bearing:''},
+    {_isDemo:true,id:'TRK-006',driver:'Driver 6',route:'Denver → Phoenix',status:'driving',speed:65,lat:.22,lng:.18,latReal:39.7392,lngReal:-104.9903,hos:{drive:6.8,remain:4.2,onduty:9,cycle:55},cargo:'Hazmat',miles:330,eta:'5h 00m',fuel:57,dutyStatus:'Driving',eldSerial:'ELD-006',engineHours:3300,bearing:'SW'},
+    {_isDemo:true,id:'TRK-007',driver:'Driver 7',route:'Miami → Orlando',status:'off',speed:0,lat:.85,lng:.76,latReal:25.7617,lngReal:-80.1918,hos:{drive:0,remain:11,onduty:0,cycle:10},cargo:'--',miles:0,eta:'Off Duty',fuel:100,dutyStatus:'Off Duty',eldSerial:'ELD-007',engineHours:1200,bearing:''},
+    {_isDemo:true,id:'TRK-008',driver:'Driver 8',route:'Seattle → Portland',status:'rest',speed:0,lat:.08,lng:.06,latReal:47.6062,lngReal:-122.3321,hos:{drive:8,remain:2,onduty:11,cycle:62},cargo:'Produce',miles:95,eta:'Resting',fuel:74,dutyStatus:'Sleeper Berth',eldSerial:'ELD-008',engineHours:4800,bearing:''},
+  ];
+}
+
+// ════════════════════════════════════════════════════
+//  OPTIMA API — full live data integration
+//  Endpoints: /locations, /driverProfiles, /devices/eld
+// ════════════════════════════════════════════════════
+
+function showDebug(msg, color){
+  // Silent — just update the status bar in the nav
+  const bar = document.getElementById('eld-status-bar');
+  if(bar){
+    const plain = msg.replace(/<br>/g,' | ').replace(/<[^>]+>/g,'');
+    bar.textContent = plain.slice(0,100);
+    if(color) bar.style.color = color;
+  }
+}
+
+async function forceReconnect(){
+  const bar = document.getElementById('eld-status-bar');
+  if(bar){ bar.textContent = 'Connecting to Optima ELD…'; bar.style.color='var(--amber)'; }
+  await eldFetchAll();
+}
+
+const API = {
+  async get(path){
+    // Try direct first (works if Optima allows CORS from this browser)
+    // Then try Lambda as fallback
+    const urls = [
+      'https://api.optimaeld.com' + path,
+      LAMBDA_URL + path
+    ];
+    let lastErr;
+    for(const url of urls){
+      try{
+        const r = await fetch(url, {
+          headers: {'X-Api-Key': OPTIMA_API_KEY, 'Content-Type': 'application/json', 'Accept': 'application/json'},
+          signal: AbortSignal.timeout(12000)
+        });
+        if(r.ok) return r.json();
+        const b = await r.text().catch(()=>'');
+        // If Lambda returns 502 with Errno 16, skip it
+        if(b.includes('Errno 16') || b.includes('Device or resource busy')) {
+          throw new Error('AWS blocked by Optima');
+        }
+        throw new Error('HTTP '+r.status);
+      }catch(e){
+        lastErr = e;
+        console.warn('[ELD] Failed:', url, e.message);
+      }
+    }
+    throw lastErr;
+  }
+};
+
+// Merge locations + HOS + ELD devices into unified fleet array
+async function fetchLiveFleet(){
+  const [locData, hosData, eldData] = await Promise.allSettled([
+    API.get('/api/v0/locations'),
+    API.get('/api/v0/driverProfiles?page=1&elements=100&asc=true&orderBy=driverName'),
+    API.get('/api/v0/devices/eld?page=1&elements=100&asc=true&orderBy=vehicleId&status=active'),
+  ]);
+
+  // Log to console for debugging
+  if(locData.status==='fulfilled'){
+    console.log('[ELD] Raw /locations:', locData.value);
+  } else {
+    showDebug('❌ /locations failed: '+String(locData.reason), 'var(--red)');
+    console.error('[ELD] /locations failed:', locData.reason);
+  }
+
+  // Handle multiple possible response shapes from Optima API
+  let locations = [];
+  if(locData.status==='fulfilled'){
+    const v = locData.value;
+    // Try all possible array containers
+    locations = v.vehicles || v.data || v.locations || v.items || v.content || v.list || [];
+    // If top-level is array
+    if(!locations.length && Array.isArray(v)) locations = v;
+  }
+
+  let hosProfiles = [];
+  if(hosData.status==='fulfilled'){
+    const v = hosData.value;
+    hosProfiles = v.data || v.driverProfiles || v.items || v.content || [];
+    if(!hosProfiles.length && Array.isArray(v)) hosProfiles = v;
+  }
+
+  let eldDevices = [];
+  if(eldData.status==='fulfilled'){
+    const v = eldData.value;
+    eldDevices = v.data || v.devices || v.items || v.content || [];
+    if(!eldDevices.length && Array.isArray(v)) eldDevices = v;
+  }
+
+  showDebug(
+    '✅ locations: '+locations.length+
+    ' | HOS profiles: '+hosProfiles.length+
+    ' | ELD devices: '+eldDevices.length,
+    locations.length ? 'var(--green)' : 'var(--amber)'
+  );
+
+  if(!locations.length) return null;
+
+  const hosMap = {};
+  hosProfiles.forEach(function(h){
+    // Try multiple keys to match
+    const keys = [h.vehicleId, h.vehicle_id, h.vehicleNumber, h.truckId, h.unitId, h.id].filter(Boolean);
+    keys.forEach(function(k){ hosMap[String(k)] = h; });
+  });
+  const eldMap = {};
+  eldDevices.forEach(function(e){
+    const keys = [e.vehicleId, e.vehicle_id, e.vehicleNumber, e.truckId, e.unitId, e.id].filter(Boolean);
+    keys.forEach(function(k){ eldMap[String(k)] = e; });
+  });
+
+  return locations.map(function(v){
+    // Handle all possible field name variations from Optima
+    const vId    = String(v.vehicleId || v.vehicle_id || v.truckId || v.unitId || v.id || 'VEH');
+    const vLat   = parseFloat(v.latitude   || v.lat        || v.gpsLat    || v.Latitude  || 0);
+    const vLng   = parseFloat(v.longitude  || v.lng        || v.lon       || v.gpsLon    || v.Longitude || 0);
+    const vSpeed = parseFloat(v.speed      || v.Speed      || v.velocity  || 0);
+    const vOdo   = parseFloat(v.odometer   || v.mileage    || v.totalMiles|| 0);
+    const vFuel  = parseFloat(v.fuelLevel  || v.fuel       || v.fuelPct   || 0);
+    const vLoc   = v.geoCodedLocation || v.location || v.address || v.city || 'En route';
+    const vBear  = v.bearing || v.heading || v.direction || '';
+    const vEH    = parseFloat(v.engineHours || v.engineTime || 0);
+
+    const hos = hosMap[vId] || hosMap[v.vehicleId] || hosMap[v.id] || {};
+    const eld = eldMap[vId] || eldMap[v.vehicleId] || eldMap[v.id] || {};
+
+    // HOS field variations
+    const driveTime   = parseFloat(hos.driveTime   || hos.drive_time  || hos.drivingTime || 0);
+    const shiftTime   = parseFloat(hos.shiftTime   || hos.shift_time  || hos.onDutyTime  || 0);
+    const cycleTime   = parseFloat(hos.cycleTime   || hos.cycle_time  || hos.weeklyTime  || 0);
+    const driveHrs    = Math.round(driveTime / 360) / 10;
+    const shiftHrs    = Math.round(shiftTime / 360) / 10;
+    const cycleHrs    = Math.round(cycleTime / 360) / 10;
+    const driveRemain = Math.max(0, Math.round((11*3600 - driveTime) / 360) / 10);
+
+    const dsRaw = (hos.dutyStatus || hos.duty_status || hos.status || v.dutyStatus || '').toLowerCase();
+    let status = 'off';
+    if(dsRaw.includes('driv')) status = 'driving';
+    else if(dsRaw.includes('on') || dsRaw.includes('duty')) status = 'rest';
+    else if(dsRaw.includes('sleep') || dsRaw.includes('berth')) status = 'rest';
+    else if(dsRaw.includes('viol')) status = 'violation';
+    else if(vSpeed > 0) status = 'driving';
+
+    const driverName = hos.driverName || hos.driver_name || hos.name || v.driverName || 'Unassigned';
+
+    // Only include if we have valid GPS
+    if(!vLat || !vLng || isNaN(vLat) || isNaN(vLng)) return null;
+
+    return {
+      id:          vId,
+      driver:      driverName,
+      driverId:    hos.driverId || hos.driver_id || v.driverID || '',
+      route:       vLoc,
+      status,
+      speed:       Math.round(vSpeed),
+      latReal:     vLat,
+      lngReal:     vLng,
+      lat:         vLat,
+      lng:         vLng,
+      miles:       Math.round(vOdo),
+      fuel:        Math.round(vFuel),
+      bearing:     vBear,
+      engineHours: Math.round(vEH),
+      hos: { drive:driveHrs, remain:driveRemain, onduty:shiftHrs, cycle:cycleHrs },
+      dutyStatus:  hos.dutyStatus || dsRaw || '--',
+      eldSerial:   eld.serialNum || eld.serial || eld.deviceId || '--',
+      _live:       true,
+    };
+  }).filter(Boolean);
+}
+
+// Sync real drivers from Optima ELD data into the drivers roster
+function syncDriversFromEld(){
+  const eldDrivers = fleet
+    .filter(t => !t._isDemo && t.driver && t.driver !== 'Unassigned')
+    .map(t => ({
+      id:    t.driverId || 'DRV-'+t.id,
+      name:  t.driver,
+      cdl:   '--',
+      truck: t.id,
+      phone: '--',
+      exp:   '--',
+    }));
+  // Merge — keep any manually added drivers, add new ELD ones
+  eldDrivers.forEach(ed => {
+    if(!drivers.find(d => d.name === ed.name)){
+      drivers.push(ed);
+    } else {
+      // Update truck assignment
+      const d = drivers.find(d => d.name === ed.name);
+      if(d) d.truck = ed.truck;
+    }
+  });
+  save('drivers', drivers);
+}
+
+async function eldFetchAll(){
+  if(isDemo){
+    if(!fleet.length) fleet = demoFleet();
+    setEldBadge('demo');
+  }else{
+    try{
+      showDebug('Fetching live fleet from Optima ELD...', 'var(--amber)');
+      const live = await fetchLiveFleet();
+      if(live && live.length){
+        fleet = live;
+        setEldBadge('live');
+        syncDriversFromEld();
+        showDebug('✅ Live fleet: '+live.length+' trucks via '+PROXY_URL, 'var(--green)');
+        // Only sync REAL (non-demo) drivers
+        fleet.filter(function(t){return !t._isDemo;}).forEach(function(t){
+          if(t.driver && t.driver!=='Unassigned' && !drivers.find(function(d){return d.name===t.driver;})){
+            drivers.push({id:'DRV-ELD-'+t.id, name:t.driver, cdl:'', truck:t.id, phone:'', exp:''});
+          }
+        });
+        save('drivers',drivers);
+        renderAll();
+      }else{
+        showDebug('⚠️ API returned 0 vehicles — using demo data', 'var(--amber)');
+        if(!fleet.length) fleet = demoFleet();
+        setEldBadge('err');
+      }
+    }catch(e){
+      showDebug('❌ ELD: '+e.message, 'var(--red)');
+      if(!fleet.length) fleet = demoFleet();
+      setEldBadge('err');
+    }
+  }
+
+  if(!eldSelected && fleet.length) eldSelected = fleet[0].id;
+  document.getElementById('eld-count').textContent = fleet.length;
+  document.getElementById('ec-d').textContent = fleet.filter(t=>t.status==='driving').length;
+  document.getElementById('ec-r').textContent = fleet.filter(t=>t.status==='rest').length;
+  document.getElementById('ec-o').textContent = fleet.filter(t=>t.status==='off').length;
+  document.getElementById('ec-v').textContent = fleet.filter(t=>t.status==='violation').length;
+  document.getElementById('eld-sync').textContent = new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  buildEldList(); renderEldDetail(); renderDashboard(); renderDispatch();
+  setNavBadge(isDemo?'demo':(fleet.some(t=>t._live)?'live':'err'));
+  autoUpdateLoadStatuses(); // auto-update load statuses from ELD position
+  // Rebuild map if ELD page is visible
+  if(document.getElementById('page-eld') && document.getElementById('page-eld').classList.contains('active')) buildLiveMapWithRoutes();
+  buildLiveMapWithRoutes(); // refresh map after each ELD poll
+}
+
+function setEldBadge(s){
+  const el=document.getElementById('eld-badge');
+  el.className='eld-badge';
+  if(s==='live'){el.classList.add('eb-live');el.innerHTML='<span class="pulse"></span>LIVE — OPTIMA ELD';}
+  else if(s==='demo'){el.classList.add('eb-demo');el.textContent='DEMO MODE';}
+  else{el.classList.add('eb-err');el.textContent='API ERROR — DEMO';}
+}
+function setNavBadge(s){
+  const el=document.getElementById('nav-badge');el.className='nav-badge';
+  if(s==='live'||s==='connecting'){el.classList.add('nb-live');el.innerHTML='<span class="pulse"></span>LIVE ELD';}
+  else if(s==='demo'){el.classList.add('nb-demo');el.textContent='DEMO ELD';}
+  else{el.classList.add('nb-err');el.textContent='ELD ERROR';}
+}
+
+// ════════════════════════════════════════════════════
+//  NAV
+// ════════════════════════════════════════════════════
+function showPage(name,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  const pg=document.getElementById('page-'+name);
+  if(pg)pg.classList.add('active');
+  if(btn)btn.classList.add('active');
+  if(name==='eld'){
+    setTimeout(function(){
+      buildLiveMapWithRoutes();
+      setTimeout(function(){ if(_mlMap) _mlMap.resize(); }, 400);
+    }, 100);
+  }
+  if(name==='dispatch')renderDispatch();
+  if(name==='drivers')renderDrivers();
+  if(name==='loads')renderLoadsTable();
+  if(name==='dashboard')renderDashboard();
+  if(name==='performance'){ renderPerfDriverList(); if(perfSelectedDriver) renderPerfMain(); }
+  if(name==='ifta') renderIFTA();
+  if(name==='ratecon') renderRateCons();
+}
+
+function mapLoop(){ /* map is now iframe-based, no animation loop needed */ }
+
+// ════════════════════════════════════════════════════
+//  RENDERS
+// ════════════════════════════════════════════════════
+
+// ════════════════════════════════════════════════════
+//  LOAD STATUS — manual + automatic ELD-driven
+// ════════════════════════════════════════════════════
+
+// Manual status change
+function changeLoadStatus(idx, newStatus){
+  if(!newStatus) return;
+  const l = loads[idx];
+  if(!l) return;
+  const old = l.status;
+  l.status = newStatus;
+  l.autoStatus = false; // manual override — won't be overridden by auto
+
+  // Stamp timestamps
+  const now = new Date().toISOString();
+  if(newStatus==='at_pickup' && !l.arrivedPickup)   l.arrivedPickup   = now;
+  if(newStatus==='loaded'    && !l.departedPickup)  l.departedPickup  = now;
+  if(newStatus==='in_transit'&& !l.departedPickup)  l.departedPickup  = now;
+  if(newStatus==='at_delivery'&& !l.arrivedDelivery) l.arrivedDelivery = now;
+  if(newStatus==='delivered' && !l.deliveredAt)     l.deliveredAt     = now;
+
+  // Log to loadMemory
+  const memIdx = loadMemory.findIndex(m=>m.loadId===l.id);
+  const entry = memIdx>=0 ? loadMemory[memIdx] : {loadId:l.id, driver:l.driver, truck:l.truck};
+  if(newStatus==='at_pickup')    entry.pickupTime    = now;
+  if(newStatus==='loaded')       entry.departedPickup= now;
+  if(newStatus==='in_transit')   entry.departedPickup= entry.departedPickup||now;
+  if(newStatus==='at_delivery')  entry.deliveryTime  = now;
+  if(newStatus==='delivered')    entry.deliveredAt   = now;
+  // Calculate detention if we have both arrival and departure at pickup
+  if(entry.pickupTime && entry.departedPickup){
+    const mins = (new Date(entry.departedPickup) - new Date(entry.pickupTime)) / 60000;
+    entry.detention = mins > 120 ? Math.round((mins-120)/60*10)/10 : 0; // free time = 2hrs
+  }
+  if(memIdx>=0) loadMemory[memIdx]=entry; else loadMemory.push(entry);
+  save('loadMemory', loadMemory);
+
+  save('loads', loads);
+  renderAll();
+  showStatusToast(l.id, old, newStatus, false);
+}
+
+function showStatusToast(loadId, oldStatus, newStatus, isAuto){
+  const colors = {
+    at_pickup:'var(--orange)', loaded:'var(--orange)', in_transit:'var(--green)',
+    at_delivery:'var(--cyan)', delivered:'var(--green)', cancelled:'var(--red)'
+  };
+  const col = colors[newStatus] || 'var(--amber)';
+  const labels = {
+    at_pickup:'🏭 Arrived at Pickup', loaded:'📦 Loaded & Departing',
+    in_transit:'🚛 In Transit', at_delivery:'🏬 Arrived at Delivery',
+    delivered:'✅ Delivered', cancelled:'❌ Cancelled',
+    assigned:'📋 Assigned', pending:'⏳ Pending'
+  };
+  const toast = document.createElement('div');
+  toast.style = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--bg3);border:1px solid '+col+';border-radius:10px;padding:12px 20px;font-size:13px;font-weight:600;z-index:9999;color:'+col+';box-shadow:0 4px 20px rgba(0,0,0,.5);display:flex;align-items:center;gap:8px;font-family:var(--font)';
+  toast.innerHTML = (isAuto?'<span style="font-size:10px;background:var(--bg4);padding:2px 6px;border-radius:4px;color:var(--dim)">AUTO</span> ':'') + (labels[newStatus]||newStatus) + ' <span style="color:var(--muted);font-size:11px">— Load '+loadId+'</span>';
+  document.body.appendChild(toast);
+  setTimeout(()=>toast.remove(), 4000);
+}
+
+// ── AUTOMATIC STATUS ENGINE ───────────────────────────────────────────────────
+// Runs every ELD poll — uses truck GPS proximity to pickup/delivery coordinates
+// If we don't have real coords, uses ELD duty status changes as proxy
+
+const GEO_CACHE = {}; // cache geocoded addresses
+
+async function geocodeAddress(addr){
+  if(!addr) return null;
+  if(GEO_CACHE[addr]) return GEO_CACHE[addr];
+  try{
+    const url = 'https://nominatim.openstreetmap.org/search?format=json&q='+encodeURIComponent(addr)+'&limit=1';
+    const r = await fetch(url, {signal:AbortSignal.timeout(5000)});
+    const data = await r.json();
+    if(data && data[0]){
+      const coords = {lat:parseFloat(data[0].lat), lng:parseFloat(data[0].lon)};
+      GEO_CACHE[addr] = coords;
+      return coords;
+    }
+  }catch(e){}
+  return null;
+}
+
+function distanceMiles(lat1,lng1,lat2,lng2){
+  const R=3959, dLat=(lat2-lat1)*Math.PI/180, dLng=(lng2-lng1)*Math.PI/180;
+  const a=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLng/2)*Math.sin(dLng/2);
+  return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
+
+async function autoUpdateLoadStatuses(){
+  // Only run on loads that are active (not delivered/cancelled) and have a truck
+  const activeLoads = loads.filter(l =>
+    l.truck && l.driver &&
+    !['delivered','cancelled'].includes(l.status) &&
+    l.autoStatus !== false // don't override manual changes
+  );
+
+  for(const l of activeLoads){
+    const truck = fleet.find(t => t.id===l.truck || t.driver===l.driver);
+    if(!truck) continue;
+
+    // If no real GPS, use duty status logic
+    if(!truck.latReal || !truck.lngReal){
+      autoStatusByDuty(l, truck);
+      continue;
+    }
+
+    // Try geocoding origin and dest
+    let newStatus = null;
+    const [originCoords, destCoords] = await Promise.all([
+      geocodeAddress(l.origin),
+      geocodeAddress(l.dest)
+    ]);
+
+    const truckLat = truck.latReal, truckLng = truck.lngReal;
+    const PICKUP_RADIUS = 0.5;   // miles — within 0.5 mi = at pickup
+    const DELIVERY_RADIUS = 0.5;
+    const DEPARTED_SPEED = 15;   // mph — moving away means departed
+
+    if(originCoords){
+      const distOrigin = distanceMiles(truckLat, truckLng, originCoords.lat, originCoords.lng);
+      if(distOrigin <= PICKUP_RADIUS){
+        // Truck is at pickup
+        if(l.status === 'assigned' || l.status === 'pending'){
+          newStatus = 'at_pickup';
+        } else if(l.status === 'at_pickup' && truck.speed >= DEPARTED_SPEED){
+          newStatus = 'loaded'; // moving away from pickup = loaded
+        }
+      }
+    }
+
+    if(destCoords && !newStatus){
+      const distDest = distanceMiles(truckLat, truckLng, destCoords.lat, destCoords.lng);
+      if(distDest <= DELIVERY_RADIUS){
+        // Truck at delivery
+        if(l.status === 'in_transit' || l.status === 'loaded'){
+          newStatus = 'at_delivery';
+        } else if(l.status === 'at_delivery' && truck.speed >= DEPARTED_SPEED){
+          newStatus = 'delivered'; // left delivery = delivered
+        }
+      } else if(distDest > DELIVERY_RADIUS && (l.status==='loaded' || l.status==='at_pickup')){
+        newStatus = 'in_transit';
+      }
+    }
+
+    if(newStatus && newStatus !== l.status){
+      const oldStatus = l.status;
+      l.status = newStatus;
+      l.autoStatus = true;
+
+      // Stamp timestamps
+      const now = new Date().toISOString();
+      if(newStatus==='at_pickup')    l.arrivedPickup    = now;
+      if(newStatus==='loaded')       l.departedPickup   = now;
+      if(newStatus==='in_transit')   l.departedPickup   = l.departedPickup||now;
+      if(newStatus==='at_delivery')  l.arrivedDelivery  = now;
+      if(newStatus==='delivered')    l.deliveredAt      = now;
+
+      // Update load memory
+      const mi = loadMemory.findIndex(m=>m.loadId===l.id);
+      const me = mi>=0 ? loadMemory[mi] : {loadId:l.id,driver:l.driver,truck:l.truck};
+      if(newStatus==='at_pickup')    me.pickupTime     = now;
+      if(newStatus==='loaded')       me.departedPickup = now;
+      if(newStatus==='at_delivery')  me.deliveryTime   = now;
+      if(newStatus==='delivered')    me.deliveredAt    = now;
+      if(me.pickupTime && me.departedPickup){
+        const mins=(new Date(me.departedPickup)-new Date(me.pickupTime))/60000;
+        me.detention=mins>120?Math.round((mins-120)/60*10)/10:0;
+      }
+      if(mi>=0) loadMemory[mi]=me; else loadMemory.push(me);
+      save('loadMemory',loadMemory);
+      save('loads',loads);
+
+      showStatusToast(l.id, oldStatus, newStatus, true);
+      renderAll();
+    }
+  }
+}
+
+function autoStatusByDuty(l, truck){
+  // Fallback when no GPS: use ELD duty status
+  // assigned + truck starts driving = in_transit
+  // in_transit + truck goes on rest/off at destination = at_delivery
+  let newStatus = null;
+  if((l.status==='assigned'||l.status==='at_pickup') && truck.status==='driving' && truck.speed>0){
+    newStatus = 'in_transit';
+  }
+  if(newStatus && newStatus!==l.status){
+    l.status = newStatus;
+    l.autoStatus = true;
+    save('loads',loads);
+    showStatusToast(l.id, l.status, newStatus, true);
+  }
+}
+
+
+function renderAll(){
+  renderDashboard();
+  renderLoadsTable();
+  renderDrivers();
+  renderDispatch();
+  renderRateCons();
+  renderPerfDriverList();
+  if(perfSelectedDriver) renderPerfMain();
+}
+function hosColor(r){return r>5?'var(--green)':r>2?'var(--amber)':'var(--red)';}
+function sbadge(s){return{
+  pending:      '<span class="badge ba">PENDING</span>',
+  assigned:     '<span class="badge bb">ASSIGNED</span>',
+  at_pickup:    '<span class="badge bo">AT PICKUP</span>',
+  loaded:       '<span class="badge bo">LOADED</span>',
+  in_transit:   '<span class="badge bg">IN TRANSIT</span>',
+  at_delivery:  '<span class="badge" style="background:rgba(0,212,255,.12);color:var(--cyan)">AT DELIVERY</span>',
+  delivered:    '<span class="badge bd">DELIVERED</span>',
+  cancelled:    '<span class="badge br">CANCELLED</span>'
+}[s]||('<span class="badge bd">'+s+'</span>');}
+function ebadge(s){return{driving:'<span class="badge bg">DRIVING</span>',rest:'<span class="badge ba">ON REST</span>',violation:'<span class="badge br">VIOLATION</span>',off:'<span class="badge bd">OFF DUTY</span>'}[s]||`<span class="badge bd">${s}</span>`;}
+
+function renderDashboard(){
+  document.getElementById('dash-date').textContent=new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  document.getElementById('ds-loads').textContent=loads.filter(l=>l.status==='in_transit').length;
+  document.getElementById('ds-driving').textContent=fleet.filter(t=>t.status==='driving').length;
+  document.getElementById('ds-onduty').textContent=fleet.filter(t=>t.status==='rest').length;
+  document.getElementById('ds-vio').textContent=fleet.filter(t=>t.status==='violation').length;
+  document.getElementById('dash-loads-body').innerHTML=loads.slice(0,6).map(l=>`<tr>
+    <td><span style="font-family:var(--mono);font-size:12px;color:var(--orange)">${l.id}</span></td>
+    <td style="font-size:12px">${l.origin.split(',')[0]} → ${l.dest.split(',')[0]}</td>
+    <td>${sbadge(l.status)}</td>
+    <td style="font-size:12px;color:var(--muted)">${l.driver||'—'}</td></tr>`).join('');
+  document.getElementById('dash-fleet-body').innerHTML=fleet.slice(0,6).map(t=>`<tr>
+    <td><span style="font-family:var(--mono);font-size:12px;color:var(--orange)">${t.id}</span></td>
+    <td style="font-size:12px">${t.driver}</td>
+    <td>${ebadge(t.status)}</td>
+    <td style="font-family:var(--mono);font-size:12px;color:${hosColor(t.hos.remain)}">${t.hos.remain.toFixed(1)}h</td></tr>`).join('');
+}
+
+function renderLoadsTable(){
+  const q=(document.getElementById('load-search')||{}).value||'';
+  let data=loads.filter(l=>loadFilter==='all'||l.status===loadFilter);
+  if(q)data=data.filter(l=>JSON.stringify(l).toLowerCase().includes(q.toLowerCase()));
+  document.getElementById('loads-body').innerHTML=data.map((l)=>{
+    const idx=loads.indexOf(l);
+    const autoTag = l.autoStatus ? '<span style="font-size:9px;color:var(--dim);display:block;margin-top:2px">● AUTO</span>' : '';
+    return `<tr>
+    <td><span style="font-family:var(--mono);font-size:12px;color:var(--orange)">${l.id}</span></td>
+    <td style="font-size:12px">${l.origin}</td><td style="font-size:12px">${l.dest}</td>
+    <td style="font-size:12px">${l.commodity}</td>
+    <td style="font-family:var(--mono);font-size:12px">${l.miles.toLocaleString()}</td>
+    <td style="font-family:var(--mono);font-size:12px;color:var(--green)">$${l.rate.toLocaleString()}</td>
+    <td style="font-size:12px">${l.driver||'<span style="color:var(--dim)">Unassigned</span>'}<br><span style="font-family:var(--mono);font-size:10px;color:var(--orange)">${l.truck||''}</span>${l.trailer?'<span style="font-size:10px;color:var(--dim)"> / '+l.trailer+'</span>':''}</td>
+    <td>
+      ${sbadge(l.status)}${autoTag}
+      <select onchange="changeLoadStatus(${idx},this.value)" style="margin-top:4px;background:var(--bg3);border:1px solid var(--border);border-radius:5px;color:var(--muted);font-size:10px;padding:2px 4px;font-family:var(--font);cursor:pointer;width:100%">
+        <option value="">Change status…</option>
+        <option value="pending">Pending</option>
+        <option value="assigned">Assigned</option>
+        <option value="at_pickup">At Pickup</option>
+        <option value="loaded">Loaded</option>
+        <option value="in_transit">In Transit</option>
+        <option value="at_delivery">At Delivery</option>
+        <option value="delivered">Delivered</option>
+        <option value="cancelled">Cancelled</option>
+      </select>
+    </td>
+    <td><div style="display:flex;gap:4px"><button class="btn btn-sm" onclick="editLoad(${idx})">Edit</button><button class="btn btn-sm" onclick="deleteLoad(${idx})" style="color:var(--red)">Del</button></div></td></tr>`;
+  }).join('');
+}
+function filterLoads(f,el){loadFilter=f;document.querySelectorAll('.pill').forEach(p=>p.classList.remove('active'));el.classList.add('active');renderLoadsTable();}
+
+function renderDrivers(){
+  document.getElementById('drivers-body').innerHTML=drivers.map((d,i)=>{
+    const t=fleet.find(x=>x.driver===d.name);
+    const hos=t?t.hos:null;
+    const hosV=hos?`<span style="font-family:var(--mono);color:${hosColor(hos.remain)}">${hos.remain.toFixed(1)}h</span>`:'<span style="color:var(--dim)">—</span>';
+    const st=t?ebadge(t.status):'<span class="badge bd">OFFLINE</span>';
+    return`<tr><td><div style="font-weight:600">${d.name}</div><div style="font-size:10px;color:var(--muted)">${d.id}</div></td>
+      <td style="font-family:var(--mono);font-size:12px">${d.cdl}</td>
+      <td style="font-family:var(--mono);font-size:12px;color:var(--orange)">${d.truck||'—'}</td>
+      <td style="font-size:12px">${d.phone}</td><td>${st}</td><td>${hosV}</td>
+      <td><button class="btn btn-sm" onclick="deleteDriver(${i})" style="color:var(--red)">Remove</button></td></tr>`;
+  }).join('');
+}
+
+function renderDispatch(){
+  const ua=loads.filter(l=>l.status==='pending'||(l.status!=='delivered'&&l.status!=='cancelled'&&!l.driver));
+  document.getElementById('disp-loads-body').innerHTML=ua.map(l=>`<tr>
+    <td><span style="font-family:var(--mono);font-size:12px;color:var(--orange)">${l.id}</span></td>
+    <td style="font-size:12px">${l.origin.split(',')[0]} → ${l.dest.split(',')[0]}</td>
+    <td style="font-family:var(--mono);font-size:12px">${l.miles}</td>
+    <td style="font-family:var(--mono);font-size:12px;color:var(--green)">$${l.rate.toLocaleString()}</td>
+    <td>${sbadge(l.status)}</td></tr>`).join('')||'<tr><td colspan="5" style="text-align:center;color:var(--dim);padding:16px">No unassigned loads</td></tr>';
+  const av=fleet.filter(t=>t.status!=='violation'&&t.hos.remain>0);
+  document.getElementById('disp-drivers-body').innerHTML=av.map(t=>`<tr>
+    <td style="font-weight:600;font-size:13px">${t.driver}</td>
+    <td style="font-family:var(--mono);font-size:12px;color:var(--orange)">${t.id}</td>
+    <td style="font-family:var(--mono);font-size:12px;color:${hosColor(t.hos.remain)}">${t.hos.remain.toFixed(1)}h</td>
+    <td>${ebadge(t.status)}</td>
+    <td><button class="btn btn-sm btn-primary" onclick="document.getElementById('disp-driver-sel').value='${t.driver}'">Select</button></td></tr>`).join('')||'<tr><td colspan="5" style="text-align:center;color:var(--dim);padding:16px">No available drivers from ELD</td></tr>';
+  const ls=document.getElementById('disp-load-sel');
+  const ds=document.getElementById('disp-driver-sel');
+  ls.innerHTML='<option value="">Select load…</option>'+ua.map(l=>`<option value="${l.id}">${l.id} — ${l.origin.split(',')[0]} → ${l.dest.split(',')[0]}</option>`).join('');
+  ds.innerHTML='<option value="">Select driver…</option>'+av.map(t=>`<option value="${t.driver}">${t.driver} (${t.id}) — ${t.hos.remain.toFixed(1)}h HOS</option>`).join('');
+}
+function quickDispatch(){
+  const lid=document.getElementById('disp-load-sel').value;
+  const drv=document.getElementById('disp-driver-sel').value;
+  if(!lid||!drv){alert('Select a load and a driver.');return;}
+  const l=loads.find(x=>x.id===lid);
+  if(l){l.driver=drv;l.status='assigned';l.truck=fleet.find(t=>t.driver===drv)?.id||'';save('loads',loads);}
+  renderAll();alert(`Load ${lid} dispatched to ${drv}`);
+}
+
+// ════════════════════════════════════════════════════
+//  ELD SIDEBAR & DETAIL
+// ════════════════════════════════════════════════════
+function buildEldList(){
+  const el=document.getElementById('eld-list');el.innerHTML='';
+  fleet.forEach(t=>{
+    const d=document.createElement('div');d.className='truck-item'+(t.id===eldSelected?' active':'');
+    d.innerHTML=`<div class="ti-icon" style="background:${t.status==='driving'?'rgba(0,230,118,.12)':t.status==='violation'?'rgba(255,68,68,.12)':'rgba(255,107,43,.1)'}">&#128666;</div>
+      <div class="ti-info"><div class="ti-id">${t.id}</div><div class="ti-sub">${t.driver}</div></div>
+      <div class="sdot s-${t.status}"></div>`;
+    d.onclick=()=>{eldSelected=t.id;buildEldList();renderEldDetail();};
+    el.appendChild(d);
+  });
+}
+function renderEldDetail(){
+  const t=fleet.find(x=>x.id===eldSelected);
+  if(!t){return;}
+  const stag={driving:'<span class="etag eg">DRIVING</span>',rest:'<span class="etag ea">ON REST</span>',violation:'<span class="etag er">VIOLATION</span>',off:'<span class="etag ed_">OFF DUTY</span>'}[t.status]||'';
+  const linked=loads.find(l=>l.truck===t.id&&(l.status==='in_transit'||l.status==='assigned'));
+  const isLive=t._live;
+  document.getElementById('eld-detail').innerHTML=`
+    <div class="ed-hdr"><div><div class="ed-title">${t.id}</div><div class="ed-sub">${t.driver}</div></div><div>${stag}</div></div>
+    <div style="text-align:center;margin-bottom:10px">
+      <div style="font-size:34px;font-weight:800;font-family:var(--mono);color:${t.speed>65?'var(--red)':t.speed>50?'var(--amber)':'var(--cyan)'}">${t.speed}</div>
+      <div style="font-size:10px;color:var(--muted)">mph</div>
+    </div>
+    <div class="ed-sec">Location & Status</div>
+    <div class="ed-grid">
+      <div class="ed-card" style="grid-column:1/-1"><div class="ed-lbl">Last Location</div><div style="font-size:11px;font-weight:600">${t.route||'--'}</div></div>
+      ${isLive&&t.latReal?`<div class="ed-card"><div class="ed-lbl">Latitude</div><div style="font-size:11px;font-family:var(--mono)">${t.latReal.toFixed(5)}</div></div>
+      <div class="ed-card"><div class="ed-lbl">Longitude</div><div style="font-size:11px;font-family:var(--mono)">${t.lngReal.toFixed(5)}</div></div>`:''}
+      <div class="ed-card"><div class="ed-lbl">Duty Status</div><div style="font-size:11px;font-weight:700;color:var(--cyan)">${t.dutyStatus||'--'}</div></div>
+      <div class="ed-card"><div class="ed-lbl">Bearing</div><div class="ed-val">${t.bearing||'--'}</div></div>
+    </div>
+    <div class="ed-sec">Vehicle Info</div>
+    <div class="ed-grid">
+      <div class="ed-card"><div class="ed-lbl">Odometer</div><div class="ed-val">${(t.miles||0).toLocaleString()}</div><div style="font-size:9px;color:var(--dim)">miles</div></div>
+      <div class="ed-card"><div class="ed-lbl">Fuel Level</div><div class="ed-val" style="color:${(t.fuel||0)<25?'var(--red)':(t.fuel||0)<50?'var(--amber)':'var(--green)'}">${t.fuel||0}%</div></div>
+      <div class="ed-card"><div class="ed-lbl">Engine Hours</div><div class="ed-val">${t.engineHours||0}h</div></div>
+      <div class="ed-card"><div class="ed-lbl">ELD Serial</div><div style="font-size:10px;font-family:var(--mono);color:var(--muted);margin-top:3px">${t.eldSerial||'--'}</div></div>
+    </div>
+    ${linked?`<div class="ed-sec">Active Load</div><div class="ed-card" style="background:var(--orange-bg);border-color:rgba(255,107,43,.3);margin-bottom:6px">
+      <div style="font-family:var(--mono);font-size:11px;color:var(--orange)">${linked.id}</div>
+      <div style="font-size:12px;font-weight:600;margin-top:2px">${linked.origin} → ${linked.dest}</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:1px">$${linked.rate.toLocaleString()} · ${linked.miles.toLocaleString()} mi</div>
+    </div>`:''}
+    <div class="ed-sec">Hours of Service</div>
+    <div class="hos-wrap"><div class="hos-lbl"><span>Drive time used</span><span style="font-family:var(--mono)">${t.hos.drive.toFixed(1)}h / 11h</span></div>
+      <div class="hos-bar"><div class="hos-fill" style="width:${Math.min(100,(t.hos.drive/11)*100).toFixed(1)}%;background:${hosColor(t.hos.remain)}"></div></div></div>
+    <div class="hos-wrap"><div class="hos-lbl"><span>Shift time</span><span style="font-family:var(--mono)">${t.hos.onduty.toFixed(1)}h / 14h</span></div>
+      <div class="hos-bar"><div class="hos-fill" style="width:${Math.min(100,(t.hos.onduty/14)*100).toFixed(1)}%;background:${hosColor(14-t.hos.onduty)}"></div></div></div>
+    <div class="hos-wrap"><div class="hos-lbl"><span>Cycle time</span><span style="font-family:var(--mono)">${(t.hos.cycle||0).toFixed(1)}h / 70h</span></div>
+      <div class="hos-bar"><div class="hos-fill" style="width:${Math.min(100,((t.hos.cycle||0)/70)*100).toFixed(1)}%;background:var(--blue)"></div></div></div>
+    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:8px;display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <span style="font-size:11px;color:var(--muted)">Drive time remaining</span>
+      <span style="font-size:17px;font-weight:700;font-family:var(--mono);color:${hosColor(t.hos.remain)}">${t.hos.remain.toFixed(1)}h</span>
+    </div>
+    <div class="ed-sec">Violations</div>
+    ${t.status==='violation'?`<div class="eal" style="border-color:rgba(255,68,68,.3)"><div class="eai" style="background:var(--red-bg);color:var(--red)">!</div><div><div class="eat">HOS violation — drive limit exceeded</div><div class="eas">Mandatory rest required immediately</div></div></div>`:`<div class="eal"><div class="eai" style="background:var(--green-bg);color:var(--green)">&#10003;</div><div><div class="eat">No active violations</div><div class="eas">ELD synced ${new Date().toLocaleTimeString()}</div></div></div>`}
+  `;
+}
+function setEF(f,btn){
+  eldFilter=f;
+  document.querySelectorAll('#page-eld .btn-sm').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ════════════════════════════════════════════════════
+//  LIVE MAP — OpenStreetMap + Leaflet
+// ════════════════════════════════════════════════════
+function buildLiveMap(){ buildLiveMapWithRoutes(); }
+function drawEldMap(){ buildLiveMapWithRoutes(); }
+
+// mapLoop defined above in showPage section
+
+// ════════════════════════════════════════════════════
+//  LOAD CRUD
+// ════════════════════════════════════════════════════
+
+// ── AI read rate con directly from the load modal ───────────────────────────
+async function modalReadRC(input){
+  const file = input.files[0];
+  if(!file) return;
+  const statusEl = document.getElementById('modal-rc-status');
+  if(statusEl){ statusEl.textContent = '⏳ AI reading rate confirmation…'; statusEl.style.color='var(--amber)'; }
+  window._modalRCData = null;
+
+  try{
+    const base64 = await fileToBase64(file);
+    const isImage = file.type.startsWith('image/');
+    const contentBlock = isImage
+      ? {type:'image', source:{type:'base64', media_type:file.type, data:base64}}
+      : {type:'document', source:{type:'base64', media_type:'application/pdf', data:base64}};
+
+    const prompt = 'You are reading a trucking rate confirmation / bill of lading. Extract ALL stops including pickup and ALL deliveries. Return ONLY valid JSON, no markdown: {"loadNum":"","broker":"","truckNum":"","trailerNum":"","commodity":"","weight":0,"pieces":0,"rate":0,"fuelSurcharge":0,"detention":0,"driverPay":0,"miles":0,"tempMin":null,"tempMax":null,"poNumber":"","bolNumber":"","specialInstructions":"","stops":[{"type":"pickup","stopNum":1,"address":"full street address city state zip","name":"facility name","appt":"date and time exactly as written","po":"","pieces":"","notes":""},{"type":"delivery","stopNum":2,"address":"full street address city state zip","name":"consignee name","appt":"date and time exactly as written","po":"","pieces":"","notes":""}]}. Add ALL delivery stops found in the document as separate objects in the stops array.';
+
+    const resp = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true','x-api-key':ANTHROPIC_API_KEY},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514', max_tokens:1500,
+        messages:[{role:'user', content:[contentBlock, {type:'text', text:prompt}]}]
+      })
+    });
+
+    if(!resp.ok){
+      const errText = await resp.text();
+      throw new Error('API '+resp.status+': '+errText.slice(0,200));
+    }
+
+    const data = await resp.json();
+    const text = (data.content||[]).map(function(c){return c.text||'';}).join('');
+    let parsed = {};
+    try{
+      const cleaned = text.replace(/```json/g,'').replace(/```/g,'').trim();
+      parsed = JSON.parse(cleaned);
+    }catch(e){
+      throw new Error('AI response could not be parsed: '+text.slice(0,100));
+    }
+
+    // Fill all form fields
+    function setField(id, val){ const el=document.getElementById(id); if(el&&val!=null&&val!=='') el.value=val; }
+    setField('f-loadnum', parsed.loadNum || parsed.bolNumber);
+    setField('f-broker', parsed.broker);
+    setField('f-origin', parsed.origin || parsed.originName);
+    setField('f-dest', parsed.dest || parsed.destName);
+    setField('f-commodity', parsed.commodity);
+    setField('f-weight', parsed.weight||'');
+    setField('f-rate', parsed.rate||'');
+    setField('f-miles', parsed.miles||'');
+    setField('f-driver-pay', parsed.driverPay||'');
+
+    // Build rich notes from all extra fields
+    const noteParts = [];
+    if(parsed.originName) noteParts.push('Shipper: '+parsed.originName);
+    if(parsed.pickupAppt) noteParts.push('Pickup appt: '+parsed.pickupAppt);
+    if(parsed.destName) noteParts.push('Consignee: '+parsed.destName);
+    if(parsed.deliveryAppt) noteParts.push('Delivery appt: '+parsed.deliveryAppt);
+    if(parsed.truckNum) noteParts.push('Truck: '+parsed.truckNum);
+    if(parsed.trailerNum) noteParts.push('Trailer: '+parsed.trailerNum);
+    if(parsed.pieces) noteParts.push('Pieces: '+parsed.pieces);
+    if(parsed.fuelSurcharge) noteParts.push('FSC: $'+parsed.fuelSurcharge);
+    if(parsed.detention) noteParts.push('Detention: $'+parsed.detention+'/hr');
+    if(parsed.poNumber) noteParts.push('PO#: '+parsed.poNumber);
+    if(parsed.tempMin!=null) noteParts.push('Temp: '+parsed.tempMin+'–'+parsed.tempMax+'°F');
+    if(parsed.specialInstructions) noteParts.push(parsed.specialInstructions);
+    if(noteParts.length) setField('f-notes', noteParts.join(' | '));
+
+    // Parse pickup date from pickupAppt
+    if(parsed.pickupAppt){
+      const dateMatch = parsed.pickupAppt.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
+      if(dateMatch){
+        const yr = dateMatch[3].length===2 ? '20'+dateMatch[3] : dateMatch[3];
+        const mo = dateMatch[1].padStart(2,'0');
+        const dy = dateMatch[2].padStart(2,'0');
+        document.getElementById('f-pickup').value = yr+'-'+mo+'-'+dy;
+      }
+    }
+    // Parse delivery date from deliveryAppt
+    if(parsed.deliveryAppt){
+      const dateMatch = parsed.deliveryAppt.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
+      if(dateMatch){
+        const yr = dateMatch[3].length===2 ? '20'+dateMatch[3] : dateMatch[3];
+        const mo = dateMatch[1].padStart(2,'0');
+        const dy = dateMatch[2].padStart(2,'0');
+        document.getElementById('f-delivery').value = yr+'-'+mo+'-'+dy;
+      }
+    }
+
+    // Fill truck and trailer from RC
+    if(parsed.truckNum){ const ft=document.getElementById('f-truck'); if(ft) ft.value=parsed.truckNum; }
+    if(parsed.trailerNum){ const ftr=document.getElementById('f-trailer'); if(ftr) ftr.value=parsed.trailerNum; }
+    // Auto-select driver if truck number found
+    if(parsed.truckNum){
+      const matched = drivers.find(function(d){ return d.truck && d.truck.toLowerCase()===parsed.truckNum.toLowerCase(); });
+      if(matched){ const ds=document.getElementById('f-driver'); if(ds){ ds.value=matched.name; autoFillTruck(matched.name); } }
+    }
+
+    window._modalRCData = parsed;
+    if(statusEl){ statusEl.textContent='✓ AI filled all fields — review & save'; statusEl.style.color='var(--green)'; }
+
+  }catch(err){
+    if(statusEl){ statusEl.textContent='Error: '+err.message; statusEl.style.color='var(--red)'; }
+    console.error('RC AI error:', err);
+  }
+  input.value='';
+}
+
+
+// ════════════════════════════════════════════════════
+//  MULTI-STOP LOAD MANAGEMENT
+// ════════════════════════════════════════════════════
+let _stopCount = 0;
+
+function addDeliveryStop(data){
+  _stopCount++;
+  const idx = _stopCount;
+  const container = document.getElementById('f-stops-container');
+  if(!container) return;
+  const stopNum = container.querySelectorAll('.stop-block').length + 2; // +2 because stop 1 is pickup
+  const block = document.createElement('div');
+  block.className = 'stop-block';
+  block.dataset.stopIdx = idx;
+  block.innerHTML =
+    '<div style="font-size:10px;font-weight:700;color:var(--cyan);letter-spacing:1px;margin-bottom:6px">🏁 DELIVERY STOP '+stopNum+'</div>' +
+    '<button type="button" class="stop-remove" onclick="removeStop(this)">✕</button>' +
+    '<div class="form-row" style="margin:0">' +
+      '<div class="form-group" style="margin:0"><div class="form-label">Delivery Address</div><input class="form-input stop-dest" placeholder="456 Commerce Dr, Dallas, TX 75201" value="'+(data&&data.address?data.address:'')+'"></div>' +
+      '<div class="form-group" style="margin:0"><div class="form-label">Consignee Name</div><input class="form-input stop-name" placeholder="XYZ Distribution" value="'+(data&&data.name?data.name:'')+'"></div>' +
+    '</div>' +
+    '<div class="form-row" style="margin-top:8px;margin-bottom:0">' +
+      '<div class="form-group" style="margin:0"><div class="form-label">Delivery Appt</div><input class="form-input stop-appt" placeholder="03/21/2026 14:00" value="'+(data&&data.appt?data.appt:'')+'"></div>' +
+      '<div class="form-group" style="margin:0"><div class="form-label">Pieces / Weight</div><input class="form-input stop-pieces" placeholder="24 pallets / 18,000 lbs" value="'+(data&&data.pieces?data.pieces:'')+'"></div>' +
+    '</div>' +
+    '<div style="margin-top:6px"><div class="form-label">Stop Notes</div><input class="form-input stop-notes" style="margin-top:3px" placeholder="Dock hours, lumper, special instructions…" value="'+(data&&data.notes?data.notes:'')+'"></div>';
+  container.appendChild(block);
+  // Renumber all stops
+  renumberStops();
+}
+
+function removeStop(btn){
+  btn.closest('.stop-block').remove();
+  renumberStops();
+}
+
+function renumberStops(){
+  const blocks = document.querySelectorAll('#f-stops-container .stop-block');
+  blocks.forEach(function(b, i){
+    const hdr = b.querySelector('div[style*="color:var(--cyan)"]');
+    if(hdr) hdr.textContent = '🏁 DELIVERY STOP '+(i+2);
+  });
+}
+
+function getStopsFromModal(){
+  const stops = [];
+  // Stop 1 = pickup
+  stops.push({
+    type: 'pickup',
+    stopNum: 1,
+    address: (document.getElementById('f-origin')||{}).value||'',
+    name: (document.getElementById('f-origin-name')||{}).value||'',
+    appt: (document.getElementById('f-pickup')||{}).value||'',
+    po: (document.getElementById('f-po')||{}).value||'',
+    arrivedAt: null, departedAt: null, detention: 0
+  });
+  // Delivery stops
+  const blocks = document.querySelectorAll('#f-stops-container .stop-block');
+  blocks.forEach(function(b, i){
+    stops.push({
+      type: 'delivery',
+      stopNum: i+2,
+      address: (b.querySelector('.stop-dest')||{}).value||'',
+      name: (b.querySelector('.stop-name')||{}).value||'',
+      appt: (b.querySelector('.stop-appt')||{}).value||'',
+      pieces: (b.querySelector('.stop-pieces')||{}).value||'',
+      notes: (b.querySelector('.stop-notes')||{}).value||'',
+      arrivedAt: null, departedAt: null, detention: 0
+    });
+  });
+  return stops;
+}
+
+function loadStopsToModal(stops){
+  // Clear existing delivery stops
+  const container = document.getElementById('f-stops-container');
+  if(container) container.innerHTML = '';
+  _stopCount = 0;
+  if(!stops || !stops.length) return;
+  stops.forEach(function(s){
+    if(s.type==='pickup'){
+      function sv(id,val){ const el=document.getElementById(id); if(el&&val) el.value=val; }
+      sv('f-origin', s.address);
+      sv('f-origin-name', s.name);
+      sv('f-pickup', s.appt);
+      sv('f-po', s.po);
+    } else {
+      addDeliveryStop(s);
+    }
+  });
+}
+
+
+function autoFillTruck(driverName){
+  if(!driverName) return;
+  const d = drivers.find(function(x){ return x.name===driverName; });
+  if(d && d.truck){
+    const ft = document.getElementById('f-truck');
+    if(ft && !ft.value) ft.value = d.truck;
+  }
+  // Also check fleet for live ELD truck
+  const t = fleet.find(function(x){ return x.driver===driverName; });
+  if(t){
+    const ft = document.getElementById('f-truck');
+    if(ft && !ft.value) ft.value = t.id;
+  }
+}
+function openAddLoad(){
+  editIdx=-1;
+  window._modalRCData=null;
+  const st=document.getElementById('modal-rc-status');if(st){st.textContent='or fill manually below';st.style.color='';}
+  document.getElementById('modal-load-title').textContent='New Load';
+  document.getElementById('modal-load').classList.add('open');
+  const ids=loads.map(l=>parseInt(l.id.replace(/\D+/g,''))).filter(Boolean);
+  document.getElementById('f-loadnum').value='FL-'+String(Math.max(0,...ids)+1).padStart(3,'0');
+  ['f-commodity','f-origin','f-origin-name','f-dest','f-miles','f-rate','f-weight','f-notes','f-driver-pay','f-po','f-truck','f-trailer'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  const fb=document.getElementById('f-broker');if(fb)fb.value='';
+  document.getElementById('f-pickup').value='';
+  const container=document.getElementById('f-stops-container');if(container)container.innerHTML='';
+  _stopCount=0;
+  addDeliveryStop(); // always start with 1 delivery stop
+  const ds=document.getElementById('f-driver');
+  ds.innerHTML='<option value="">Unassigned</option>'+drivers.map(d=>`<option value="${d.name}">${d.name}</option>`).join('');
+}
+function editLoad(i){
+  editIdx=i; const l=loads[i];
+  window._modalRCData=null;
+  document.getElementById('modal-load-title').textContent='Edit Load — '+l.id;
+  document.getElementById('modal-load').classList.add('open');
+  document.getElementById('f-loadnum').value=l.id;
+  document.getElementById('f-commodity').value=l.commodity||'';
+  const ft=document.getElementById('f-truck');if(ft)ft.value=l.truck||'';
+  const ftr=document.getElementById('f-trailer');if(ftr)ftr.value=l.trailer||'';
+  document.getElementById('f-miles').value=l.miles||0;
+  document.getElementById('f-rate').value=l.rate||0;
+  document.getElementById('f-weight').value=l.weight||'';
+  document.getElementById('f-notes').value=l.notes||'';
+  const fb=document.getElementById('f-broker');if(fb)fb.value=l.broker||'';
+  const fdp=document.getElementById('f-driver-pay');if(fdp)fdp.value=l.driverPay||'';
+  // Load stops if available, otherwise build from flat fields
+  if(l.stops && l.stops.length){
+    loadStopsToModal(l.stops);
+  } else {
+    const container=document.getElementById('f-stops-container');if(container)container.innerHTML='';
+    _stopCount=0;
+    const forg=document.getElementById('f-origin');if(forg)forg.value=l.origin||'';
+    const fpick=document.getElementById('f-pickup');if(fpick)fpick.value=l.pickup||'';
+    addDeliveryStop({address:l.dest, appt:l.delivery});
+  }
+  const ds=document.getElementById('f-driver');
+  ds.innerHTML='<option value="">Unassigned</option>'+drivers.map(d=>`<option value="${d.name}">${d.name}</option>`).join('');
+  ds.value=l.driver||'';
+}
+function saveLoad(){
+  const id = document.getElementById('f-loadnum').value.trim() || ('FL-'+String(loads.length+1).padStart(3,'0'));
+  const driver = document.getElementById('f-driver').value||'';
+  const driverPay = parseFloat(document.getElementById('f-driver-pay').value)||0;
+  const broker = document.getElementById('f-broker') ? document.getElementById('f-broker').value||'' : '';
+
+  // Collect all stops from modal
+  const stops = getStopsFromModal();
+  const pickupStop  = stops.find(function(s){return s.type==='pickup';}) || {};
+  const delivStops  = stops.filter(function(s){return s.type==='delivery';});
+  const lastDeliv   = delivStops[delivStops.length-1] || {};
+
+  const manualTruck   = (document.getElementById('f-truck')||{}).value||'';
+  const manualTrailer = (document.getElementById('f-trailer')||{}).value||'';
+  const l = {
+    id, broker,
+    origin:   pickupStop.address || document.getElementById('f-origin').value||'',
+    originName: pickupStop.name||'',
+    dest:     lastDeliv.address || '',
+    commodity:document.getElementById('f-commodity').value||'',
+    miles:    parseInt(document.getElementById('f-miles').value)||0,
+    rate:     parseInt(document.getElementById('f-rate').value)||0,
+    driverPay,
+    driver,
+    truck:    manualTruck,
+    trailer:  manualTrailer,
+    status:   driver ? 'assigned' : 'pending',
+    pickup:   pickupStop.appt||'',
+    delivery: lastDeliv.appt||'',
+    weight:   parseInt(document.getElementById('f-weight').value)||0,
+    notes:    document.getElementById('f-notes').value||'',
+    stops:    stops,
+    poNumber: (document.getElementById('f-po')||{}).value||''
+  };
+  if(l.driver && !l.truck){ const d=drivers.find(x=>x.name===l.driver); if(d) l.truck=d.truck||''; }
+  if(editIdx>=0) loads[editIdx]=l; else loads.unshift(l);
+  save('loads',loads);
+
+  // ── Auto-save RC to Rate Con tab ─────────────────────────────────────────
+  const rcData = window._modalRCData || {};
+  const rc = {
+    id: 'RC-'+Date.now(),
+    loadNum: l.id,
+    broker: l.broker,
+    truckNum: rcData.truckNum||l.truck||'',
+    trailerNum: rcData.trailerNum||'',
+    origin: l.origin,
+    originName: l.originName,
+    dest: l.dest,
+    pickupDt: l.pickup,
+    deliverDt: l.delivery,
+    commodity: l.commodity,
+    weight: l.weight,
+    rate: l.rate,
+    driverPay: l.driverPay,
+    miles: l.miles,
+    driver: l.driver,
+    poNumber: l.poNumber,
+    notes: l.notes,
+    stops: stops,
+    status: 'pending',
+    savedAt: new Date().toISOString(),
+    source: window._modalRCData ? 'ai_upload' : 'manual'
+  };
+  // Don't duplicate if editing existing load
+  if(editIdx < 0){
+    ratecons.unshift(rc);
+    save('ratecons', ratecons);
+  }
+  window._modalRCData = null;
+
+  // ── Memorize all stops in loadMemory ─────────────────────────────────────
+  const memEntry = {
+    loadId: l.id,
+    driver: l.driver,
+    truck: l.truck,
+    stops: stops,
+    pickupTime: null,
+    departedPickup: null,
+    deliveryTime: null,
+    deliveredAt: null,
+    detention: 0,
+    notes: '',
+    savedAt: new Date().toISOString()
+  };
+  const existingMem = loadMemory.findIndex(function(m){return m.loadId===l.id;});
+  if(existingMem>=0) loadMemory[existingMem]=memEntry; else loadMemory.push(memEntry);
+  save('loadMemory', loadMemory);
+
+  closeModal('modal-load');
+  renderAll();
+  renderRateCons();
+  showStatusToast(l.id, '', l.status, false);
+}
+function deleteLoad(i){if(confirm('Delete load '+loads[i].id+'?')){loads.splice(i,1);save('loads',loads);renderAll();}}
+function exportLoads(){
+  const h='Load #,Origin,Destination,Commodity,Miles,Rate,Driver,Truck,Status,Pickup,Delivery\n';
+  const rows=loads.map(l=>[l.id,l.origin,l.dest,l.commodity,l.miles,l.rate,l.driver,l.truck,l.status,l.pickup,l.delivery].join(',')).join('\n');
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(h+rows);a.download='fragment-loads.csv';a.click();
+}
+
+// ════════════════════════════════════════════════════
+//  DRIVER CRUD
+// ════════════════════════════════════════════════════
+function openAddDriver(){document.getElementById('modal-driver').classList.add('open');['d-first','d-last','d-cdl','d-phone','d-truck'].forEach(id=>document.getElementById(id).value='');document.getElementById('d-exp').value='';}
+function saveDriver(){
+  const first=document.getElementById('d-first').value.trim(),last=document.getElementById('d-last').value.trim();
+  if(!first||!last){alert('Enter first and last name.');return;}
+  drivers.push({id:'DRV-'+String(drivers.length+1).padStart(3,'0'),name:first+' '+last,cdl:document.getElementById('d-cdl').value||'',truck:document.getElementById('d-truck').value||'',phone:document.getElementById('d-phone').value||'',exp:document.getElementById('d-exp').value||''});
+  save('drivers',drivers);closeModal('modal-driver');renderAll();
+}
+function deleteDriver(i){if(confirm('Remove '+drivers[i].name+'?')){drivers.splice(i,1);save('drivers',drivers);renderAll();}}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-bg').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
+
+// ── Clock ───────────────────────────────────────────
+setInterval(()=>{const e=document.getElementById('nav-clock');if(e)e.textContent=new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit'});},1000);
+
+// ── Enter keys (login form) ──────────────────────────
+try{
+  document.getElementById('li-pass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+  document.getElementById('li-user').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('li-pass').focus();});
+}catch(e){}
+
+
+
+// ════════════════════════════════════════════════════
+//  DATA — new stores
+// ════════════════════════════════════════════════════
+// (ratecons etc moved to top)
+
+// ════════════════════════════════════════════════════
+//  WEEK HELPERS  (Mon 7am → Sun midnight)
+// ════════════════════════════════════════════════════
+function getWeekBounds(offset){
+  const now = new Date();
+  const day = now.getDay(); // 0=Sun,1=Mon…
+  const diffToMon = (day === 0) ? -6 : 1 - day;
+  const mon = new Date(now);
+  mon.setDate(now.getDate() + diffToMon + (offset * 7));
+  mon.setHours(7, 0, 0, 0);
+  const sun = new Date(mon);
+  sun.setDate(mon.getDate() + 6);
+  sun.setHours(23, 59, 59, 999);
+  return { start: mon, end: sun };
+}
+function fmtWeek(offset){
+  const {start,end} = getWeekBounds(offset);
+  const fmt = d => d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  return fmt(start) + ' — ' + fmt(end) + (offset===0?' (Current)':offset===-1?' (Last week)':'');
+}
+function inWeek(dateStr, offset){
+  if(!dateStr) return false;
+  const {start,end} = getWeekBounds(offset);
+  const d = new Date(dateStr);
+  return d >= start && d <= end;
+}
+
+// ════════════════════════════════════════════════════
+//  PERFORMANCE PAGE
+// ════════════════════════════════════════════════════
+function renderPerfDriverList(){
+  try{
+  const list = document.getElementById('perf-driver-list');
+  if(!list) return;
+  const rcDrivers = ratecons.map(function(r){return r.driver;});
+  const loadDrivers = loads.map(function(l){return l.driver;});
+  const allDrivers = [...new Set([
+    ...drivers.map(function(d){return d.name;}),
+    ...fleet.filter(function(t){return !t._isDemo;}).map(function(t){return t.driver;}),
+    ...loadDrivers, ...rcDrivers
+  ])].filter(function(n){return n && n.trim()!=='' && n!=='Unassigned';});
+  // Auto-select first driver if none selected
+  if(!perfSelectedDriver && allDrivers.length){ perfSelectedDriver = allDrivers[0]; }
+  list.innerHTML = allDrivers.map(name => {
+    const weekLoads = loads.filter(l => l.driver===name && inWeek(l.pickup||l.delivery, perfWeekOffset));
+    const revenue = weekLoads.reduce((s,l)=>s+(parseFloat(l.rate)||0),0);
+    const miles   = weekLoads.reduce((s,l)=>s+(parseInt(l.miles)||0),0);
+    const truck   = drivers.find(d=>d.name===name)?.truck || fleet.find(t=>t.driver===name)?.id || '—';
+    const eldT    = fleet.find(t=>t.driver===name);
+    const statusDot = eldT ? '<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:'+(eldT.status==='driving'?'var(--green)':eldT.status==='violation'?'var(--red)':'var(--amber)')+'"></span> ' : '';
+    return '<div class="driver-card'+(perfSelectedDriver===name?' active':'')+'" onclick="selectPerfDriver(this.dataset.n)" data-n="'+name.replace(/"/g,'&quot;')+'">'+
+      '<div class="dc-name">'+statusDot+name+'</div>'+
+      '<div class="dc-truck">'+truck+'</div>'+
+      '<div class="dc-money">$'+revenue.toLocaleString()+'</div>'+
+      '<div style="font-size:10px;color:var(--dim);margin-top:2px">'+weekLoads.length+' load'+(weekLoads.length!==1?'s':'')+' · '+miles.toLocaleString()+' mi</div>'+
+    '</div>';
+  }).join('') || '<div style="color:var(--dim);font-size:12px;padding:12px">No drivers found</div>';
+  }catch(e){ console.error('renderPerfDriverList error:',e); }
+}
+
+function selectPerfDriver(elOrName){
+  const name = typeof elOrName==='string' ? elOrName : elOrName.dataset.n;
+  perfSelectedDriver = name;
+  renderPerfDriverList();
+  renderPerfMain();
+}
+
+function renderPerfMain(){
+  const el = document.getElementById('perf-main');
+  if(!el || !perfSelectedDriver) return;
+  const {start,end} = getWeekBounds(perfWeekOffset);
+  const name = perfSelectedDriver;
+  const dInfo = drivers.find(d=>d.name===name);
+  const eldInfo = fleet.find(t=>t.driver===name);
+  const truck = dInfo?.truck || eldInfo?.id || '—';
+
+  // All loads this driver has EVER had (for history lookup)
+  const allDriverLoads = loads.filter(l=>l.driver===name);
+
+  // This week's loads
+  const weekLoads = allDriverLoads.filter(l=>inWeek(l.pickup||l.delivery, perfWeekOffset));
+
+  // Rate con data for this driver this week
+  const weekRCs = ratecons.filter(r=>r.driver===name && inWeek(r.pickupDt||r.savedAt, perfWeekOffset));
+
+  // Revenue & pay
+  const grossRevenue  = weekLoads.reduce((s,l)=>s+(parseFloat(l.rate)||0),0);
+  const driverPayRC   = weekRCs.reduce((s,r)=>s+(parseFloat(r.driverPay)||0),0);
+  const driverPayLoad = weekLoads.reduce((s,l)=>s+(parseFloat(l.driverPay)||0),0);
+  const driverPay     = driverPayRC || driverPayLoad;
+  const fuelSurcharge = weekRCs.reduce((s,r)=>s+(parseFloat(r.fuelSurcharge)||0),0);
+  const totalIncome   = grossRevenue + fuelSurcharge;
+
+  // Loaded miles (from rate cons, fallback to load miles)
+  const loadedMilesRC   = weekRCs.reduce((s,r)=>s+(parseInt(r.miles)||0),0);
+  const loadedMilesLoad = weekLoads.reduce((s,l)=>s+(parseInt(l.miles)||0),0);
+  const loadedMiles     = loadedMilesRC || loadedMilesLoad;
+
+  // ELD miles this week — use odometer snapshots from loadMemory
+  const weekMem = loadMemory.filter(m=>m.driver===name && inWeek(m.pickupTime||m.deliveryTime, perfWeekOffset));
+  // Estimate total miles = loaded + empty (assume 20% deadhead)
+  const eldMilesEstimate = Math.round(loadedMiles * 1.2);
+
+  // Fuel from logs
+  const truckFuel = fuelLogs.filter(f=>f.truck===truck && inWeek(f.date, perfWeekOffset));
+  const totalGallons = truckFuel.reduce((s,f)=>s+(parseFloat(f.gallons)||0),0);
+  const fuelCost     = truckFuel.reduce((s,f)=>s+(parseFloat(f.total)||0),0);
+
+  // MPG calculations
+  const mpgLoaded = (totalGallons>0 && loadedMiles>0) ? (loadedMiles/totalGallons).toFixed(2) : '—';
+  const mpgTotal  = (totalGallons>0 && eldMilesEstimate>0) ? (eldMilesEstimate/totalGallons).toFixed(2) : '—';
+
+  // Revenue per mile
+  const revPerMile = loadedMiles>0 ? (grossRevenue/loadedMiles).toFixed(2) : '—';
+  const netPerMile = loadedMiles>0 && driverPay>0 ? ((grossRevenue-driverPay-fuelCost)/loadedMiles).toFixed(2) : '—';
+
+  // Detention
+  const detMems   = weekMem.filter(m=>m.detention>0);
+  const totalDet  = detMems.reduce((s,m)=>s+(m.detention||0),0);
+
+  // Empty vs loaded miles breakdown
+  const emptyMiles = Math.max(0, eldMilesEstimate - loadedMiles);
+
+  // Net profit
+  const netProfit = grossRevenue - driverPay - fuelCost;
+
+  const _driverForDet = name; // capture for button
+  el.innerHTML =
+  '<div class="week-picker">' +
+    '<button onclick="perfWeekOffset--;renderPerfMain();renderPerfDriverList()">‹ Prev</button>' +
+    '<div class="week-label">'+fmtWeek(perfWeekOffset)+'</div>' +
+    '<button onclick="if(perfWeekOffset<0){perfWeekOffset++;renderPerfMain();renderPerfDriverList();}" '+(perfWeekOffset>=0?'disabled style="opacity:.4"':'')+'>Next ›</button>' +
+  '</div>' +
+
+  '<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">' +
+    '<div style="font-family:var(--cond);font-size:20px;font-weight:800">'+name+'</div>' +
+    '<div style="font-family:var(--mono);font-size:12px;color:var(--orange)">'+truck+'</div>' +
+    (eldInfo ? '<div style="font-size:11px;padding:3px 9px;border-radius:5px;background:var(--bg3);color:var(--muted)">'+eldInfo.status.toUpperCase()+'</div>' : '') +
+    '<div style="margin-left:auto"><button id="log-det-btn" class="btn btn-sm btn-primary">+ Log Arrival / Detention</button></div>' +
+  '</div>' +
+
+  // Revenue row
+  '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px">' +
+    statBox('Gross Revenue','$'+grossRevenue.toLocaleString(),'this week','var(--green)') +
+    statBox('Driver Pay','$'+driverPay.toLocaleString(),'from rate cons','var(--cyan)') +
+    statBox('Fuel Cost','$'+fuelCost.toLocaleString(),totalGallons.toFixed(0)+' gal','var(--red)') +
+    statBox('Net Profit','$'+netProfit.toLocaleString(),'after pay & fuel',netProfit>=0?'var(--green)':'var(--red)') +
+  '</div>' +
+
+  // Miles row
+  '<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:12px">' +
+    statBox('Loaded Miles',loadedMiles.toLocaleString(),'from rate cons','var(--text)') +
+    statBox('Empty Miles',emptyMiles.toLocaleString(),'est. deadhead','var(--dim)') +
+    statBox('Total ELD Miles',eldMilesEstimate.toLocaleString(),'est. this week','var(--muted)') +
+    statBox('Rev / Mile',revPerMile!=='—'?'$'+revPerMile:'—','per loaded mile','var(--amber)') +
+    statBox('Net / Mile',netPerMile!=='—'?'$'+netPerMile:'—','after pay & fuel',netPerMile!=='—'&&parseFloat(netPerMile)>1.5?'var(--green)':'var(--amber)') +
+  '</div>' +
+
+  // MPG & detention row
+  '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px">' +
+    statBox('MPG (Loaded)',mpgLoaded,'loaded miles only','var(--cyan)') +
+    statBox('MPG (Total)',mpgTotal,'all ELD miles','var(--cyan)') +
+    statBox('Detention',totalDet.toFixed(1)+'h',detMems.length+' occurrence'+(detMems.length!==1?'s':''),'var(--orange)') +
+    statBox('Loads This Week',weekLoads.length,'completed & assigned','var(--text)') +
+  '</div>' +
+
+  // Loads table
+  '<div class="load-history">' +
+    '<div class="table-head"><div class="table-title">Loads This Week</div></div>' +
+    '<table><thead><tr><th>Load #</th><th>Route</th><th>Miles</th><th>Rate</th><th>Driver Pay</th><th>Rev/Mi</th><th>Pickup</th><th>Delivery</th><th>Detention</th><th>Status</th></tr></thead>' +
+    '<tbody>' +
+    (weekLoads.length ? weekLoads.map(function(l){
+      const rc  = ratecons.find(function(r){return r.loadNum===l.id;});
+      const mem = loadMemory.find(function(m){return m.loadId===l.id;});
+      const det = mem&&mem.detention>0 ? mem.detention : 0;
+      const mi  = parseInt(l.miles)||0;
+      const rt  = parseFloat(l.rate)||0;
+      const rpm = mi>0 ? ('$'+(rt/mi).toFixed(2)) : '—';
+      const dp  = rc&&rc.driverPay ? parseFloat(rc.driverPay) : (parseFloat(l.driverPay)||0);
+      return '<tr>' +
+        '<td><span style="font-family:var(--mono);font-size:11px;color:var(--orange)">'+l.id+'</span></td>' +
+        '<td style="font-size:12px">'+l.origin.split(',')[0]+' → '+l.dest.split(',')[0]+'</td>' +
+        '<td style="font-family:var(--mono);font-size:12px">'+mi.toLocaleString()+'</td>' +
+        '<td style="font-family:var(--mono);font-size:12px;color:var(--green)">$'+rt.toLocaleString()+'</td>' +
+        '<td style="font-family:var(--mono);font-size:12px;color:var(--cyan)">'+( dp ? '$'+dp.toLocaleString() : '—' )+'</td>' +
+        '<td style="font-family:var(--mono);font-size:12px;color:var(--amber)">'+rpm+'</td>' +
+        '<td style="font-size:12px">'+(l.pickup||'—')+'</td>' +
+        '<td style="font-size:12px">'+(l.delivery||'—')+'</td>' +
+        '<td>'+(det>0?'<span class="detention-tag">'+det+'h</span>':'<span style="color:var(--dim);font-size:11px">none</span>')+'</td>' +
+        '<td>'+sbadge(l.status)+'</td>' +
+      '</tr>';
+    }).join('') : '<tr><td colspan="10" style="text-align:center;color:var(--dim);padding:20px">No loads this week</td></tr>') +
+    '</tbody></table>' +
+  '</div>' +
+
+  // Arrival/detention memory
+  (weekMem.length ?
+  '<div class="load-history" style="margin-top:12px">' +
+    '<div class="table-head"><div class="table-title">Arrival & Detention Log</div></div>' +
+    '<table><thead><tr><th>Load</th><th>Truck</th><th>Arrived Pickup</th><th>Departed Pickup</th><th>Arrived Delivery</th><th>Delivered</th><th>Detention</th><th>Notes</th></tr></thead>' +
+    '<tbody>' +
+    weekMem.map(function(m){
+      function fmt(dt){ if(!dt) return '—'; const d=new Date(dt); return d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+' '+d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}); }
+      return '<tr>' +
+        '<td style="font-family:var(--mono);font-size:11px;color:var(--orange)">'+m.loadId+'</td>' +
+        '<td style="font-family:var(--mono);font-size:11px">'+( m.truck||'—')+'</td>' +
+        '<td style="font-size:11px">'+fmt(m.pickupTime)+'</td>' +
+        '<td style="font-size:11px">'+fmt(m.departedPickup)+'</td>' +
+        '<td style="font-size:11px">'+fmt(m.deliveryTime)+'</td>' +
+        '<td style="font-size:11px">'+fmt(m.deliveredAt)+'</td>' +
+        '<td>'+(m.detention>0?'<span class="detention-tag">'+m.detention+'h</span>':'—')+'</td>' +
+        '<td style="font-size:11px;color:var(--muted)">'+(m.notes||'—')+'</td>' +
+      '</tr>';
+    }).join('') +
+    '</tbody></table>' +
+  '</div>' : '') +
+
+  // All-time summary for this driver
+  '<div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px;margin-top:12px">' +
+    '<div style="font-family:var(--cond);font-size:14px;font-weight:700;margin-bottom:10px;color:var(--muted)">ALL-TIME — '+name+'</div>' +
+    '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">' +
+      statBox('Total Loads',allDriverLoads.length,'all time','var(--text)') +
+      statBox('Total Revenue','$'+allDriverLoads.reduce((s,l)=>s+(parseFloat(l.rate)||0),0).toLocaleString(),'gross','var(--green)') +
+      statBox('Total Miles',allDriverLoads.reduce((s,l)=>s+(parseInt(l.miles)||0),0).toLocaleString(),'loaded','var(--text)') +
+      statBox('Delivered',allDriverLoads.filter(l=>l.status==='delivered').length,'completed','var(--cyan)') +
+    '</div>' +
+  '</div>';
+  // Attach detention button after render
+  const detBtn = document.getElementById('log-det-btn');
+  if(detBtn) detBtn.onclick = function(){ openLogDetention(_driverForDet); };
+}
+
+function statBox(label, val, sub, color){
+  return '<div class="ps-card">' +
+    '<div class="ps-label">'+label+'</div>' +
+    '<div class="ps-val" style="color:'+color+'">'+val+'</div>' +
+    '<div class="ps-sub">'+sub+'</div>' +
+  '</div>';
+}
+
+
+function exportPerfCSV(){
+  if(!perfSelectedDriver){alert('Select a driver first.');return;}
+  const {start} = getWeekBounds(perfWeekOffset);
+  const wk = start.toLocaleDateString('en-US');
+  const driverLoads = loads.filter(l=>l.driver===perfSelectedDriver&&inWeek(l.pickup||l.delivery,perfWeekOffset));
+  const h='Week,Driver,Load #,Origin,Dest,Miles,Rate,Driver Pay,Pickup,Delivery,Status\n';
+  const rows = driverLoads.map(l=>{
+    const rc=ratecons.find(r=>r.loadNum===l.id);
+    return [wk,l.driver,l.id,l.origin,l.dest,l.miles,l.rate,rc?.driverPay||0,l.pickup,l.delivery,l.status].join(',');
+  }).join('\n');
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(h+rows);a.download='perf-'+perfSelectedDriver.replace(/\s/g,'-')+'.csv';a.click();
+}
+
+// ── Detention / arrival log modal ────────────────────
+function openLogDetention(elOrDriver){ const driver = typeof elOrDriver==='string' ? elOrDriver : elOrDriver.dataset.n;
+  const loadOpts = loads.filter(l=>l.driver===driver).map(l=>`<option value="${l.id}">${l.id} — ${l.origin} → ${l.dest}</option>`).join('');
+  const modal = document.createElement('div');
+  modal.className='modal-bg open';
+  modal.innerHTML=`<div class="modal" style="width:460px">
+    <div class="modal-title">Log Arrival / Detention <button class="modal-close" onclick="closeTopModal()">&#10005;</button></div>
+    <div class="form-group"><div class="form-label">Load</div><select class="form-select" id="det-load">${loadOpts}</select></div>
+    <div class="form-row">
+      <div class="form-group"><div class="form-label">Pickup Arrival Time</div><input class="form-input" id="det-pickup-time" type="datetime-local"></div>
+      <div class="form-group"><div class="form-label">Delivery Arrival Time</div><input class="form-input" id="det-delivery-time" type="datetime-local"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><div class="form-label">Detention Hours</div><input class="form-input" id="det-hours" type="number" step="0.5" placeholder="0" min="0"></div>
+      <div class="form-group"><div class="form-label">Detention Location</div><select class="form-select" id="det-loc"><option value="pickup">At Pickup</option><option value="delivery">At Delivery</option><option value="both">Both</option></select></div>
+    </div>
+    <div class="form-group"><div class="form-label">Notes</div><input class="form-input" id="det-notes" placeholder="Dock delay, lumper, etc."></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeTopModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveDetention(driver='${driver}')">Save</button>
+    </div>
+  </div>`;
+  document.body.appendChild(modal);
+}
+function saveDetention(driver){ // driver passed as string from modal
+  const loadId=document.getElementById('det-load').value;
+  const pickupTime=document.getElementById('det-pickup-time').value;
+  const deliveryTime=document.getElementById('det-delivery-time').value;
+  const detention=parseFloat(document.getElementById('det-hours').value)||0;
+  const notes=document.getElementById('det-notes').value;
+  const load=loads.find(l=>l.id===loadId);
+  const truck=load?.truck||'';
+  const existing=loadMemory.findIndex(m=>m.loadId===loadId);
+  const entry={loadId,driver,truck,pickupTime,deliveryTime,detention,notes,savedAt:new Date().toISOString()};
+  if(existing>=0) loadMemory[existing]=entry; else loadMemory.push(entry);
+  save('loadMemory',loadMemory);
+  const openModal=closeTopModal();
+  renderPerfMain();
+}
+
+// ════════════════════════════════════════════════════
+//  IFTA PAGE
+// ════════════════════════════════════════════════════
+
+// ════════════════════════════════════════════════════
+//  IFTA ENGINE — ELD + RC + Fuel Logs
+// ════════════════════════════════════════════════════
+const STATE_FUEL_TAX = {
+  AL:.28,AK:.095,AZ:.26,AR:.245,CA:.797,CO:.205,CT:.4,DE:.22,FL:.352,GA:.319,
+  HI:.16,ID:.32,IL:.545,IN:.53,IA:.325,KS:.24,KY:.246,LA:.2,ME:.312,MD:.3675,
+  MA:.24,MI:.272,MN:.285,MS:.18,MO:.17,MT:.2775,NE:.246,NV:.27,NH:.236,NJ:.418,
+  NM:.17,NY:.44,NC:.385,ND:.23,OH:.385,OK:.19,OR:.36,PA:.586,RI:.34,SC:.28,
+  SD:.28,TN:.274,TX:.2,UT:.245,VT:.32,VA:.262,WA:.4944,WV:.357,WI:.329,WY:.24
+};
+
+// State neighbor routing — maps each state to adjacent states for route tracing
+const STATE_NEIGHBORS = {
+  IL:['WI','IA','MO','KY','IN'],IN:['IL','KY','OH','MI'],OH:['IN','KY','WV','PA','MI'],
+  PA:['OH','WV','MD','NJ','NY'],NY:['PA','NJ','CT','VT','MA'],NJ:['PA','NY','DE'],
+  TX:['NM','OK','AR','LA'],FL:['GA','AL'],GA:['FL','AL','TN','SC','NC'],
+  TN:['KY','VA','NC','GA','AL','MS','AR','MO'],KY:['IN','OH','WV','VA','TN','MO','IL'],
+  MO:['IA','IL','KY','TN','AR','OK','KS','NE'],KS:['NE','MO','OK','CO'],
+  OK:['KS','MO','AR','TX','NM','CO'],AR:['MO','TN','MS','LA','TX','OK'],
+  MS:['TN','AL','LA','AR'],AL:['TN','GA','FL','MS'],LA:['TX','AR','MS'],
+  CO:['WY','NE','KS','OK','NM','UT'],NM:['CO','OK','TX','AZ','UT'],
+  AZ:['UT','CO','NM','CA','NV'],CA:['OR','NV','AZ'],NV:['OR','ID','UT','AZ','CA'],
+  UT:['ID','WY','CO','NM','AZ','NV'],WY:['MT','SD','NE','CO','UT','ID'],
+  ID:['WA','MT','WY','UT','NV','OR'],MT:['ND','SD','WY','ID'],
+  OR:['WA','ID','NV','CA'],WA:['OR','ID'],
+  MI:['WI','IN','OH'],WI:['MN','IA','IL','MI'],MN:['ND','SD','IA','WI'],
+  IA:['MN','WI','IL','MO','NE','SD'],NE:['SD','IA','MO','KS','CO','WY'],
+  SD:['ND','MN','IA','NE','WY','MT'],ND:['MT','SD','MN'],
+  VA:['MD','WV','KY','TN','NC'],WV:['OH','PA','MD','VA','KY'],
+  MD:['PA','DE','VA','WV'],DE:['PA','NJ','MD'],
+  NC:['VA','TN','GA','SC'],SC:['NC','GA'],
+  MA:['NY','VT','NH','CT','RI'],CT:['NY','MA','RI'],RI:['CT','MA'],
+  VT:['NY','MA','NH'],NH:['VT','ME','MA'],ME:['NH']
+};
+
+// Saved ELD odometer entries
+let eldMileEntries = load('eldMileEntries', []);
+
+function extractState(loc){
+  if(!loc) return '';
+  const m = loc.match(/,\s*([A-Z]{2})(\s+\d{5})?$/);
+  if(m) return m[1];
+  // Also try anywhere in string
+  const states = ['AL','AK','AZ','AR','CA','CO','CT','DE','FL','GA','HI','ID','IL','IN','IA','KS','KY','LA','ME','MD','MA','MI','MN','MS','MO','MT','NE','NV','NH','NJ','NM','NY','NC','ND','OH','OK','OR','PA','RI','SC','SD','TN','TX','UT','VT','VA','WA','WV','WI','WY'];
+  const upper = loc.toUpperCase();
+  for(const s of states){
+    if(upper.match(new RegExp('\\b'+s+'\\b'))) return s;
+  }
+  return '';
+}
+
+// Trace route through states between two state codes
+function routeStates(fromState, toState, totalMiles){
+  if(!fromState || !toState || fromState===toState){
+    return fromState ? [{state:fromState, miles:totalMiles}] : [];
+  }
+  // BFS to find path
+  const visited = {[fromState]:null};
+  const queue = [fromState];
+  let found = false;
+  while(queue.length && !found){
+    const cur = queue.shift();
+    if(cur===toState){ found=true; break; }
+    const neighbors = STATE_NEIGHBORS[cur]||[];
+    for(const n of neighbors){
+      if(!visited.hasOwnProperty(n)){
+        visited[n]=cur;
+        queue.push(n);
+        if(n===toState){ found=true; break; }
+      }
+    }
+    if(found) break;
+  }
+  // Reconstruct path
+  const path = [];
+  let cur = toState;
+  while(cur !== null && cur !== undefined){
+    path.unshift(cur);
+    cur = visited[cur];
+    if(cur===fromState){ path.unshift(fromState); break; }
+    if(path.length>20) break;
+  }
+  if(!path.includes(fromState)) path.unshift(fromState);
+  if(!path.includes(toState)) path.push(toState);
+  // Distribute miles evenly across states in path
+  const milesPerState = Math.round(totalMiles / path.length);
+  return path.map(function(s, i){
+    return {state:s, miles: i===path.length-1 ? totalMiles - milesPerState*(path.length-1) : milesPerState};
+  });
+}
+
+function inQuarter(dateStr, quarter){
+  if(!dateStr) return false;
+  const y = quarter.split('-')[1];
+  const q = quarter.split('-')[0];
+  const d = new Date(dateStr);
+  if(isNaN(d)) return false;
+  const yr = d.getFullYear()+'';
+  const qn = 'Q'+Math.ceil((d.getMonth()+1)/3);
+  return yr===y && qn===q;
+}
+
+function generateIFTA(){
+  renderIFTA();
+  const el = document.getElementById('ifta-sync-time');
+  if(el) el.textContent = 'Generated: '+new Date().toLocaleString();
+}
+
+function renderIFTA(){
+  const quarter = (document.getElementById('ifta-quarter')||{}).value || 'Q1-2026';
+  const truckFilter = (document.getElementById('ifta-truck')||{}).value || 'all';
+  const useRC  = document.getElementById('ifta-use-rc')  ? document.getElementById('ifta-use-rc').checked  : true;
+  const useELD = document.getElementById('ifta-use-eld') ? document.getElementById('ifta-use-eld').checked : true;
+  const useFuel= document.getElementById('ifta-use-fuel')? document.getElementById('ifta-use-fuel').checked: true;
+
+  // Populate truck select
+  const ts = document.getElementById('ifta-truck');
+  if(ts){
+    const truckSet = new Set();
+    loads.forEach(function(l){ if(l.truck) truckSet.add(l.truck); });
+    ratecons.forEach(function(r){ if(r.truckNum) truckSet.add(r.truckNum); });
+    eldMileEntries.forEach(function(e){ if(e.truck) truckSet.add(e.truck); });
+    fleet.filter(function(t){ return !t._isDemo; }).forEach(function(t){ if(t.id) truckSet.add(t.id); });
+    const cur = ts.value;
+    ts.innerHTML = '<option value="all">All Trucks</option>' +
+      Array.from(truckSet).map(function(t){ return '<option value="'+t+'"'+(t===cur?' selected':'')+'>'+t+'</option>'; }).join('');
+  }
+
+  // Master state map: {state: {rcMiles, eldMiles, totalMiles, gallonsPurchased, trucks:Set}}
+  const stateMap = {};
+  function addMiles(state, rcMiles, eldMiles, truck){
+    if(!state) return;
+    if(!stateMap[state]) stateMap[state] = {state, rcMiles:0, eldMiles:0, totalMiles:0, gallonsPurchased:0, trucks:new Set()};
+    stateMap[state].rcMiles  += rcMiles||0;
+    stateMap[state].eldMiles += eldMiles||0;
+    stateMap[state].totalMiles += (rcMiles||0)+(eldMiles||0);
+    if(truck) stateMap[state].trucks.add(truck);
+  }
+
+  // ── SOURCE 1: Rate Confirmations ─────────────────────────────────────────
+  const rcRows = [];
+  let totalRCMiles = 0;
+  if(useRC){
+    const filteredRC = ratecons.filter(function(r){
+      if(truckFilter!=='all' && r.truckNum!==truckFilter) return false;
+      return inQuarter(r.pickupDt||r.savedAt, quarter);
+    });
+
+    filteredRC.forEach(function(r){
+      const truck = r.truckNum || '';
+      const rcMiles = parseInt(r.miles)||0;
+      totalRCMiles += rcMiles;
+
+      // Build list of stops for this RC
+      const stops = r.stops && r.stops.length ? r.stops : [
+        {type:'pickup', address:r.origin||''},
+        {type:'delivery', address:r.dest||''}
+      ];
+
+      // Get ordered addresses
+      const addresses = stops.map(function(s){ return s.address||''; }).filter(Boolean);
+      const statesCrossed = new Set();
+
+      // Route through each segment
+      let segMilesUsed = 0;
+      for(let i=0; i<addresses.length-1; i++){
+        const fromSt = extractState(addresses[i]);
+        const toSt   = extractState(addresses[i+1]);
+        // Distribute RC miles proportionally across segments
+        const segMiles = Math.round(rcMiles / (addresses.length-1));
+        const route = routeStates(fromSt, toSt, segMiles);
+        route.forEach(function(seg){
+          addMiles(seg.state, seg.miles, 0, truck);
+          statesCrossed.add(seg.state);
+        });
+      }
+
+      // If we couldn't route (no addresses), just split between origin/dest states
+      if(statesCrossed.size===0 && rcMiles>0){
+        const fromSt = extractState(r.origin||'');
+        const toSt   = extractState(r.dest||'');
+        const route  = routeStates(fromSt, toSt, rcMiles);
+        route.forEach(function(seg){
+          addMiles(seg.state, seg.miles, 0, truck);
+          statesCrossed.add(seg.state);
+        });
+      }
+
+      rcRows.push({
+        loadNum: r.loadNum||'—',
+        truck: truck||'—',
+        driver: r.driver||'—',
+        origin: (r.origin||'—').split(',')[0],
+        dest: (r.dest||'—').split(',')[0],
+        miles: rcMiles,
+        states: Array.from(statesCrossed).join(', '),
+        pickup: r.pickupDt||'—'
+      });
+    });
+  }
+
+  // ── SOURCE 2: ELD Odometer Entries ───────────────────────────────────────
+  if(useELD){
+    const filteredELD = eldMileEntries.filter(function(e){
+      if(truckFilter!=='all' && e.truck!==truckFilter) return false;
+      return inQuarter(e.date, quarter);
+    });
+    filteredELD.forEach(function(e){
+      const miles = parseInt(e.miles)||(parseInt(e.endOdo)-parseInt(e.startOdo))||0;
+      // Distribute across listed states if provided
+      const stList = (e.states||'').split(/[,\s]+/).map(function(s){return s.trim().toUpperCase();}).filter(function(s){return s.length===2;});
+      if(stList.length){
+        const mps = Math.round(miles/stList.length);
+        stList.forEach(function(st, i){
+          addMiles(st, 0, i===stList.length-1 ? miles-mps*(stList.length-1) : mps, e.truck);
+        });
+      } else if(e.fromState && e.toState){
+        const route = routeStates(e.fromState, e.toState, miles);
+        route.forEach(function(seg){ addMiles(seg.state, 0, seg.miles, e.truck); });
+      }
+    });
+  }
+
+  // ── SOURCE 3: Loads (fallback for loads without full RC) ─────────────────
+  const filteredLoads = loads.filter(function(l){
+    if(truckFilter!=='all' && l.truck!==truckFilter) return false;
+    if(!inQuarter(l.pickup||l.delivery, quarter)) return false;
+    // Only use loads that don't already have an RC to avoid double-counting
+    const hasRC = ratecons.some(function(r){ return r.loadNum===l.id; });
+    return !hasRC;
+  });
+  if(useRC){
+    filteredLoads.forEach(function(l){
+      const fromSt = extractState(l.origin||'');
+      const toSt   = extractState(l.dest||'');
+      const miles  = parseInt(l.miles)||0;
+      const route  = routeStates(fromSt, toSt, miles);
+      route.forEach(function(seg){ addMiles(seg.state, seg.miles, 0, l.truck); });
+      totalRCMiles += miles;
+    });
+  }
+
+  // ── SOURCE 4: Fuel Logs ───────────────────────────────────────────────────
+  const filteredFuel = fuelLogs.filter(function(f){
+    if(truckFilter!=='all' && f.truck!==truckFilter) return false;
+    return inQuarter(f.date, quarter);
+  });
+  if(useFuel){
+    filteredFuel.forEach(function(f){
+      const st = (f.state||'').toUpperCase();
+      if(!stateMap[st]) stateMap[st] = {state:st, rcMiles:0, eldMiles:0, totalMiles:0, gallonsPurchased:0, trucks:new Set()};
+      stateMap[st].gallonsPurchased += parseFloat(f.gallons)||0;
+      if(f.truck) stateMap[st].trucks.add(f.truck);
+    });
+  }
+
+  // ── Calculate totals ──────────────────────────────────────────────────────
+  const rows = Object.values(stateMap).filter(function(r){ return r.state && r.state.length===2; }).sort(function(a,b){ return b.totalMiles-a.totalMiles; });
+  const totalMiles    = rows.reduce(function(s,r){ return s+r.totalMiles; }, 0);
+  const totalGallons  = filteredFuel.reduce(function(s,f){ return s+(parseFloat(f.gallons)||0); }, 0);
+  const avgMpg        = totalGallons>0 && totalMiles>0 ? totalMiles/totalGallons : 0;
+  const totalTax      = rows.reduce(function(s,r){
+    const rate = STATE_FUEL_TAX[r.state]||0;
+    const galUsed = avgMpg>0 ? r.totalMiles/avgMpg : 0;
+    const net = (galUsed - r.gallonsPurchased) * rate;
+    return s + net;
+  }, 0);
+
+  // ── Update summary cards ──────────────────────────────────────────────────
+  function sv(id,v){ const e=document.getElementById(id); if(e) e.textContent=v; }
+  sv('ifta-total-miles', totalMiles.toLocaleString());
+  sv('ifta-rc-miles', totalRCMiles.toLocaleString());
+  sv('ifta-total-gal', totalGallons.toFixed(1));
+  sv('ifta-mpg', avgMpg>0 ? avgMpg.toFixed(2) : '—');
+  sv('ifta-states', rows.length);
+
+  // ── Quality bar ───────────────────────────────────────────────────────────
+  const qb = document.getElementById('ifta-quality-bar');
+  if(qb){
+    const rcCount   = ratecons.filter(function(r){ return inQuarter(r.pickupDt||r.savedAt, quarter); }).length;
+    const fuelCount = filteredFuel.length;
+    const eldCount  = eldMileEntries.filter(function(e){ return inQuarter(e.date, quarter); }).length;
+    const loadsCount= filteredLoads.length;
+    qb.innerHTML =
+      '<span style="color:var(--green)">✓ '+rcCount+' rate cons</span>' +
+      '<span style="color:'+(fuelCount>0?'var(--green)':'var(--red)')+';">'+(fuelCount>0?'✓':'⚠')+' '+fuelCount+' fuel stops'+(fuelCount===0?' — add fuel logs for accurate tax':'')+'</span>' +
+      '<span style="color:var(--cyan)">'+eldCount+' ELD entries</span>' +
+      '<span style="color:var(--muted)">'+loadsCount+' loads (no RC)</span>' +
+      (avgMpg>0 ? '<span style="color:var(--green)">MPG used: '+avgMpg.toFixed(2)+'</span>' : '<span style="color:var(--amber)">⚠ No fuel data — add fuel stops for MPG calc</span>') +
+      (totalTax>=0 ?
+        '<span style="color:var(--red);margin-left:auto;font-weight:700">Est. Tax Owed: $'+Math.abs(totalTax).toFixed(2)+'</span>' :
+        '<span style="color:var(--green);margin-left:auto;font-weight:700">Est. Tax Credit: $'+Math.abs(totalTax).toFixed(2)+'</span>');
+  }
+
+  // ── State table ───────────────────────────────────────────────────────────
+  const tbody = document.getElementById('ifta-body');
+  if(tbody){
+    tbody.innerHTML = rows.length ? rows.map(function(r){
+      const rate     = STATE_FUEL_TAX[r.state]||0;
+      const galUsed  = avgMpg>0 ? r.totalMiles/avgMpg : 0;
+      const netTax   = (galUsed - r.gallonsPurchased) * rate;
+      const netStr   = netTax>=0 ?
+        '<span style="color:var(--red)">owe $'+netTax.toFixed(2)+'</span>' :
+        '<span style="color:var(--green)">credit $'+Math.abs(netTax).toFixed(2)+'</span>';
+      const truckStr = Array.from(r.trucks).join(', ')||'—';
+      return '<tr>' +
+        '<td><b>'+r.state+'</b></td>' +
+        '<td style="font-family:var(--mono)">'+(r.totalMiles).toLocaleString()+'</td>' +
+        '<td style="font-family:var(--mono);color:var(--cyan)">'+(r.rcMiles||0).toLocaleString()+'</td>' +
+        '<td style="font-family:var(--mono);color:var(--muted)">'+(r.eldMiles||0).toLocaleString()+'</td>' +
+        '<td style="font-family:var(--mono)">'+(r.gallonsPurchased>0 ? r.gallonsPurchased.toFixed(1) : '—')+'</td>' +
+        '<td style="font-family:var(--mono)">'+(galUsed>0 ? galUsed.toFixed(1) : '—')+'</td>' +
+        '<td>'+netStr+'</td>' +
+        '<td style="font-family:var(--mono);color:var(--muted)">'+(rate>0?'$'+rate.toFixed(3):'-')+'</td>' +
+        '<td style="font-size:11px;color:var(--orange)">'+truckStr+'</td>' +
+      '</tr>';
+    }).join('') : '<tr><td colspan="9" style="text-align:center;color:var(--dim);padding:20px">No data — add rate confirmations, fuel stops, or ELD entries for this quarter</td></tr>';
+  }
+
+  // ── Footer totals ─────────────────────────────────────────────────────────
+  const tfoot = document.getElementById('ifta-foot');
+  if(tfoot && rows.length){
+    const totGalUsed = avgMpg>0 ? totalMiles/avgMpg : 0;
+    const totGalPurch = rows.reduce(function(s,r){ return s+r.gallonsPurchased; }, 0);
+    tfoot.innerHTML = '<tr style="font-weight:700;background:var(--bg4)">' +
+      '<td>TOTAL</td>' +
+      '<td style="font-family:var(--mono)">'+totalMiles.toLocaleString()+'</td>' +
+      '<td style="font-family:var(--mono);color:var(--cyan)">'+totalRCMiles.toLocaleString()+'</td>' +
+      '<td></td>' +
+      '<td style="font-family:var(--mono)">'+totGalPurch.toFixed(1)+'</td>' +
+      '<td style="font-family:var(--mono)">'+totGalUsed.toFixed(1)+'</td>' +
+      '<td style="color:'+(totalTax>=0?'var(--red)':'var(--green)')+'">'+
+        (totalTax>=0?'Owe ':'Credit ')+'$'+Math.abs(totalTax).toFixed(2)+
+      '</td><td colspan="2"></td></tr>';
+  }
+
+  // ── RC route table ────────────────────────────────────────────────────────
+  const rcBody = document.getElementById('ifta-rc-body');
+  if(rcBody){
+    rcBody.innerHTML = rcRows.length ? rcRows.map(function(r){
+      return '<tr>' +
+        '<td style="font-family:var(--mono);color:var(--orange)">'+r.loadNum+'</td>' +
+        '<td style="font-family:var(--mono)">'+r.truck+'</td>' +
+        '<td>'+r.driver+'</td>' +
+        '<td style="font-size:12px">'+r.origin+' → '+r.dest+'</td>' +
+        '<td style="font-family:var(--mono)">'+r.miles.toLocaleString()+'</td>' +
+        '<td style="font-size:11px;color:var(--muted)">'+r.states+'</td>' +
+        '<td style="font-size:12px">'+r.pickup+'</td>' +
+      '</tr>';
+    }).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--dim);padding:16px">No RC data for this quarter</td></tr>';
+  }
+
+  // ── ELD entries table ─────────────────────────────────────────────────────
+  const eldBody = document.getElementById('eld-miles-body');
+  if(eldBody){
+    const qELD = eldMileEntries.filter(function(e){ return inQuarter(e.date, quarter); });
+    eldBody.innerHTML = qELD.length ? qELD.map(function(e, i){
+      const mi = parseInt(e.miles)||(parseInt(e.endOdo)-parseInt(e.startOdo))||0;
+      return '<tr>' +
+        '<td>'+e.date+'</td><td style="font-family:var(--mono);color:var(--orange)">'+e.truck+'</td>' +
+        '<td>'+e.driver+'</td>' +
+        '<td style="font-family:var(--mono)">'+parseInt(e.startOdo||0).toLocaleString()+'</td>' +
+        '<td style="font-family:var(--mono)">'+parseInt(e.endOdo||0).toLocaleString()+'</td>' +
+        '<td style="font-family:var(--mono);color:var(--green)">'+mi.toLocaleString()+'</td>' +
+        '<td style="font-size:11px;color:var(--muted)">'+(e.states||'—')+'</td>' +
+        '<td style="font-size:11px">'+( e.notes||'—')+'</td>' +
+        '<td><button class="btn btn-sm" style="color:var(--red)" onclick="deleteELDEntry('+i+')">✕</button></td>' +
+      '</tr>';
+    }).join('') : '<tr><td colspan="9" style="text-align:center;color:var(--dim);padding:16px">No ELD entries — add odometer readings or they auto-populate from ELD sync</td></tr>';
+  }
+
+  // ── Fuel log table ────────────────────────────────────────────────────────
+  const fuelBody = document.getElementById('fuel-log-body');
+  if(fuelBody){
+    fuelBody.innerHTML = filteredFuel.length ? filteredFuel.map(function(f, i){
+      return '<tr>' +
+        '<td>'+f.date+'</td>' +
+        '<td style="font-family:var(--mono);color:var(--orange)">'+f.truck+'</td>' +
+        '<td><b>'+f.state+'</b></td>' +
+        '<td style="font-family:var(--mono)">'+parseFloat(f.gallons).toFixed(1)+'</td>' +
+        '<td style="font-family:var(--mono)">$'+parseFloat(f.pricePerGal||0).toFixed(3)+'</td>' +
+        '<td style="font-family:var(--mono);color:var(--green)">$'+parseFloat(f.total||0).toFixed(2)+'</td>' +
+        '<td style="font-family:var(--mono)">'+parseInt(f.odometer||0).toLocaleString()+'</td>' +
+        '<td><button class="btn btn-sm" style="color:var(--red)" onclick="deleteFuelEntry('+fuelLogs.indexOf(f)+')">✕</button></td>' +
+      '</tr>';
+    }).join('') : '<tr><td colspan="8" style="text-align:center;color:var(--dim);padding:16px">No fuel stops logged for this period</td></tr>';
+  }
+
+  const syncEl = document.getElementById('ifta-sync-time');
+  if(syncEl) syncEl.textContent = 'Updated: '+new Date().toLocaleTimeString();
+}
+
+function generateIFTA(){ renderIFTA(); }
+function refreshIFTA(){ renderIFTA(); }
+
+function deleteFuelEntry(i){
+  if(confirm('Delete this fuel stop?')){ fuelLogs.splice(i,1); save('fuelLogs',fuelLogs); renderIFTA(); }
+}
+function deleteELDEntry(i){
+  const quarter = (document.getElementById('ifta-quarter')||{}).value||'Q1-2026';
+  const qEntries = eldMileEntries.filter(function(e){ return inQuarter(e.date, quarter); });
+  const entry = qEntries[i];
+  if(entry && confirm('Delete this ELD entry?')){
+    const gi = eldMileEntries.indexOf(entry);
+    if(gi>=0){ eldMileEntries.splice(gi,1); save('eldMileEntries',eldMileEntries); renderIFTA(); }
+  }
+}
+
+
+function closeTopModal(){ const m=document.querySelector('.modal-bg.open'); if(m) m.remove(); }
+function addELDMileEntry(){
+  const truckOpts = [...new Set([...loads.map(function(l){return l.truck;}), ...fleet.filter(function(t){return !t._isDemo;}).map(function(t){return t.id;})])].filter(Boolean).map(function(t){return '<option value="'+t+'">'+t+'</option>';}).join('');
+  const driverOpts = drivers.map(function(d){return '<option value="'+d.name+'">'+d.name+'</option>';}).join('');
+  const modal = document.createElement('div');
+  modal.className='modal-bg open';
+  modal.innerHTML = '<div class="modal" style="width:500px">' +
+    '<div class="modal-title">Add ELD Odometer Entry <button class="modal-close" data-close=1 onclick="closeTopModal()">&#10005;</button></div>' +
+    '<div class="form-row">' +
+      '<div class="form-group"><div class="form-label">Date</div><input class="form-input" id="em-date" type="date" value="'+new Date().toISOString().split('T')[0]+'"></div>' +
+      '<div class="form-group"><div class="form-label">Truck</div><select class="form-select" id="em-truck">'+truckOpts+'</select></div>' +
+    '</div>' +
+    '<div class="form-row">' +
+      '<div class="form-group"><div class="form-label">Driver</div><select class="form-select" id="em-driver"><option value="">—</option>'+driverOpts+'</select></div>' +
+      '<div class="form-group"><div class="form-label">Miles (or leave 0 if using odo)</div><input class="form-input" id="em-miles" type="number" placeholder="0"></div>' +
+    '</div>' +
+    '<div class="form-row">' +
+      '<div class="form-group"><div class="form-label">Start Odometer</div><input class="form-input" id="em-start" type="number" placeholder="250000"></div>' +
+      '<div class="form-group"><div class="form-label">End Odometer</div><input class="form-input" id="em-end" type="number" placeholder="251500"></div>' +
+    '</div>' +
+    '<div class="form-row">' +
+      '<div class="form-group"><div class="form-label">States Crossed (e.g. IL,IN,OH)</div><input class="form-input" id="em-states" placeholder="IL, IN, OH" style="text-transform:uppercase"></div>' +
+      '<div class="form-group"><div class="form-label">Notes</div><input class="form-input" id="em-notes" placeholder="Week of 3/10..."></div>' +
+    '</div>' +
+    '<div class="modal-footer">' +
+      '<button class="btn" data-close=1 onclick="closeTopModal()">Cancel</button>' +
+      '<button class="btn btn-primary" onclick="saveELDEntry()">Save</button>' +
+    '</div></div>';
+  document.body.appendChild(modal);
+}
+
+function saveELDEntry(){
+  function gv(id){ const e=document.getElementById(id); return e?e.value:''; }
+  const startOdo = parseInt(gv('em-start'))||0;
+  const endOdo   = parseInt(gv('em-end'))||0;
+  const miles    = parseInt(gv('em-miles'))||(endOdo>startOdo ? endOdo-startOdo : 0);
+  eldMileEntries.push({
+    date: gv('em-date'),
+    truck: gv('em-truck'),
+    driver: gv('em-driver'),
+    startOdo, endOdo, miles,
+    states: gv('em-states').toUpperCase(),
+    notes: gv('em-notes'),
+    savedAt: new Date().toISOString()
+  });
+  save('eldMileEntries', eldMileEntries);
+  const openModal=closeTopModal();
+  renderIFTA();
+}
+
+function exportIFTAPDF(){
+  window.print();
+}
+
+function exportIFTA(){
+  const quarter = (document.getElementById('ifta-quarter')||{}).value||'Q1-2026';
+  const rows = Array.from(document.querySelectorAll('#ifta-body tr')).map(function(r){
+    return Array.from(r.querySelectorAll('td')).map(function(td){ return '"'+td.textContent.trim().replace(/"/g,'""')+'"'; }).join(',');
+  }).join('\n');
+  const h = '"State","Total Miles","RC Miles","ELD Miles","Gal Purchased","Gal Used","Net Tax","Rate","Trucks"\n';
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(h+rows);
+  a.download = 'ifta-'+quarter+'.csv';
+  a.click();
+}
+
+
+function addManualFuel(){
+  const truckOpts = [...new Set([...loads.map(l=>l.truck),...fleet.map(t=>t.id)])].filter(Boolean).map(t=>`<option value="${t}">${t}</option>`).join('');
+  const modal = document.createElement('div');
+  modal.className='modal-bg open';
+  modal.innerHTML=`<div class="modal" style="width:420px">
+    <div class="modal-title">Add Fuel Stop <button class="modal-close" onclick="closeTopModal()">&#10005;</button></div>
+    <div class="form-row">
+      <div class="form-group"><div class="form-label">Date</div><input class="form-input" id="fl-date" type="date" value="${new Date().toISOString().split('T')[0]}"></div>
+      <div class="form-group"><div class="form-label">Truck</div><select class="form-select" id="fl-truck">${truckOpts}</select></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><div class="form-label">State</div><input class="form-input" id="fl-state" placeholder="IL" maxlength="2" style="text-transform:uppercase"></div>
+      <div class="form-group"><div class="form-label">Gallons</div><input class="form-input" id="fl-gal" type="number" step="0.1" placeholder="100.0"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><div class="form-label">Price / Gal</div><input class="form-input" id="fl-price" type="number" step="0.001" placeholder="3.799"></div>
+      <div class="form-group"><div class="form-label">Odometer</div><input class="form-input" id="fl-odo" type="number" placeholder="250000"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeTopModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveFuelStop()">Save</button>
+    </div>
+  </div>`;
+  document.body.appendChild(modal);
+}
+function saveFuelStop(){
+  const gal=parseFloat(document.getElementById('fl-gal').value)||0;
+  const price=parseFloat(document.getElementById('fl-price').value)||0;
+  fuelLogs.push({date:document.getElementById('fl-date').value,truck:document.getElementById('fl-truck').value,state:document.getElementById('fl-state').value.toUpperCase(),gallons:gal,pricePerGal:price,total:(gal*price).toFixed(2),odometer:parseInt(document.getElementById('fl-odo').value)||0});
+  save('fuelLogs',fuelLogs);
+  const openModal=closeTopModal();
+  renderIFTA();
+}
+function exportIFTA(){
+  const quarter = document.getElementById('ifta-quarter')?.value||'Q1-2026';
+  const h='State,Miles,Gallons,MPG,Est Tax Owed\n';
+  const rows = Array.from(document.querySelectorAll('#ifta-body tr')).map(r=>Array.from(r.querySelectorAll('td')).map(td=>td.textContent.trim()).join(',')).join('\n');
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(h+rows);a.download='ifta-'+quarter+'.csv';a.click();
+}
+
+// ════════════════════════════════════════════════════
+//  RATE CONFIRMATION — AI READER
+// ════════════════════════════════════════════════════
+let currentRCFile = null;
+
+function handleRCDrop(e){
+  e.preventDefault();
+  document.getElementById('upload-zone').classList.remove('drag');
+  const file = e.dataTransfer.files[0];
+  if(file) processRCFile(file);
+}
+function handleRCUpload(input){
+  const file = input.files[0];
+  if(file) processRCFile(file);
+}
+
+async function processRCFile(file){
+  currentRCFile = file;
+  document.getElementById('rc-empty').style.display='none';
+  document.getElementById('rc-form').style.display='none';
+  document.getElementById('ai-status').style.display='flex';
+  document.getElementById('ai-status').innerHTML='<div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div><span>AI reading rate confirmation…</span>';
+
+  // Show image preview
+  const base64 = await fileToBase64(file);
+  const isImage = file.type.startsWith('image/');
+  if(isImage){
+    document.getElementById('pdf-preview-wrap').style.display='block';
+    const canvas = document.getElementById('pdf-canvas');
+    const img = new Image();
+    img.onload = function(){ canvas.width=img.width; canvas.height=img.height; canvas.getContext('2d').drawImage(img,0,0); };
+    img.src = 'data:'+file.type+';base64,'+base64;
+  }
+
+  try{
+    const contentBlock = isImage
+      ? {type:'image', source:{type:'base64', media_type:file.type, data:base64}}
+      : {type:'document', source:{type:'base64', media_type:'application/pdf', data:base64}};
+
+    const prompt = 'You are reading a trucking rate confirmation / bill of lading. Extract ALL stops including pickup and ALL deliveries. Return ONLY valid JSON, no markdown: {"loadNum":"","broker":"","truckNum":"","trailerNum":"","commodity":"","weight":0,"pieces":0,"rate":0,"fuelSurcharge":0,"detention":0,"driverPay":0,"miles":0,"tempMin":null,"tempMax":null,"poNumber":"","bolNumber":"","specialInstructions":"","stops":[{"type":"pickup","stopNum":1,"address":"full street address city state zip","name":"facility name","appt":"date and time exactly as written","po":"","pieces":"","notes":""},{"type":"delivery","stopNum":2,"address":"full street address city state zip","name":"consignee name","appt":"date and time exactly as written","po":"","pieces":"","notes":""}]}. Add ALL delivery stops found in the document as separate objects in the stops array.';
+
+    const resp = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true','x-api-key':ANTHROPIC_API_KEY},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514', max_tokens:1500,
+        messages:[{role:'user', content:[contentBlock, {type:'text', text:prompt}]}]
+      })
+    });
+
+    if(!resp.ok){ const e=await resp.text(); throw new Error('API '+resp.status+': '+e.slice(0,200)); }
+
+    const data = await resp.json();
+    const text = (data.content||[]).map(function(c){return c.text||'';}).join('');
+    let p = {};
+    try{ p = JSON.parse(text.replace(/```json/g,'').replace(/```/g,'').trim()); }
+    catch(e){ throw new Error('Parse error — AI said: '+text.slice(0,150)); }
+
+    document.getElementById('ai-status').style.display='none';
+    document.getElementById('rc-form').style.display='block';
+
+    // Auto-save to ratecons immediately when AI reads it
+    const autoRC = {
+      id: 'RC-'+Date.now(),
+      loadNum: p.loadNum||p.bolNumber||'',
+      broker: p.broker||'',
+      truckNum: p.truckNum||'',
+      trailerNum: p.trailerNum||'',
+      origin: p.origin||'',
+      originName: p.originName||'',
+      dest: p.dest||'',
+      destName: p.destName||'',
+      pickupDt: p.pickupAppt||'',
+      deliverDt: p.deliveryAppt||'',
+      commodity: p.commodity||'',
+      weight: p.weight||0,
+      pieces: p.pieces||0,
+      rate: p.rate||0,
+      fuelSurcharge: p.fuelSurcharge||0,
+      driverPay: p.driverPay||0,
+      detentionRate: p.detention||0,
+      miles: p.miles||0,
+      driver: '',
+      poNumber: p.poNumber||'',
+      notes: p.specialInstructions||'',
+      stops: p.stops||[],
+      status: 'pending',
+      source: 'ai_upload',
+      savedAt: new Date().toISOString()
+    };
+    // Store as pending RC - will be updated when Create Load is clicked
+    window._pendingRC = autoRC;
+    // Save draft immediately so it appears in the tab
+    const existingIdx = ratecons.findIndex(function(r){return r.id===autoRC.id;});
+    if(existingIdx<0){ ratecons.unshift(autoRC); save('ratecons',ratecons); renderRateCons(); }
+
+    function setRC(id,val){ const el=document.getElementById(id); if(el&&val!=null&&val!=='') el.value=val; }
+    setRC('rc-loadnum', p.loadNum||p.bolNumber);
+    setRC('rc-broker', p.broker);
+    setRC('rc-origin', p.origin);
+    setRC('rc-dest', p.dest);
+    setRC('rc-commodity', p.commodity);
+    setRC('rc-weight', p.weight||'');
+    setRC('rc-rate', p.rate||'');
+    setRC('rc-miles', p.miles||'');
+    setRC('rc-driver-pay', p.driverPay||'');
+
+    // Appointment times go into their own fields
+    setRC('rc-pickup-dt', p.pickupAppt||'');
+    setRC('rc-deliver-dt', p.deliveryAppt||'');
+
+    // Build comprehensive notes
+    const notes = [];
+    if(p.originName) notes.push('Shipper: '+p.originName);
+    if(p.destName) notes.push('Consignee: '+p.destName);
+    if(p.truckNum) notes.push('Truck: '+p.truckNum);
+    if(p.trailerNum) notes.push('Trailer: '+p.trailerNum);
+    if(p.pieces) notes.push('Pieces/Pallets: '+p.pieces);
+    if(p.fuelSurcharge) notes.push('FSC: $'+p.fuelSurcharge);
+    if(p.detention) notes.push('Detention: $'+p.detention+'/hr');
+    if(p.poNumber) notes.push('PO#: '+p.poNumber);
+    if(p.tempMin!=null) notes.push('Temp: '+p.tempMin+' to '+p.tempMax+'F');
+    if(p.specialInstructions) notes.push(p.specialInstructions);
+    setRC('rc-notes', notes.join(' | '));
+    setRC('rc-trucknum', p.truckNum);
+    setRC('rc-trailernum', p.trailerNum);
+    setRC('rc-origin-name', p.originName);
+    setRC('rc-dest-name', p.destName);
+    setRC('rc-pieces', p.pieces||'');
+    setRC('rc-fsc', p.fuelSurcharge||'');
+    setRC('rc-detention-rate', p.detention||'');
+    setRC('rc-po', p.poNumber);
+
+    // Auto-match driver by truck number
+    const ds = document.getElementById('rc-driver');
+    ds.innerHTML='<option value="">Select driver…</option>'+drivers.map(function(d){return '<option value="'+d.name+'">'+d.name+(d.truck?' ('+d.truck+')':'')+'</option>';}).join('');
+    if(p.truckNum){
+      const matched = drivers.find(function(d){ return d.truck && d.truck.toLowerCase()===p.truckNum.toLowerCase(); });
+      if(matched) ds.value = matched.name;
+    }
+
+  }catch(err){
+    document.getElementById('ai-status').style.display='none';
+    document.getElementById('rc-empty').style.display='block';
+    document.getElementById('rc-empty').innerHTML='<span style="color:var(--red)">❌ Error: '+err.message+'</span>';
+    console.error('RC error:', err);
+  }
+}
+
+function fileToBase64(file){
+  return new Promise((res,rej)=>{
+    const r=new FileReader();
+    r.onload=()=>res(r.result.split(',')[1]);
+    r.onerror=rej;
+    r.readAsDataURL(file);
+  });
+}
+
+function createLoadFromRC(){
+  function gv(id){ const el=document.getElementById(id); return el?el.value:''; }
+  const rc = {
+    id: 'RC-'+Date.now(),
+    loadNum: gv('rc-loadnum'),
+    broker: gv('rc-broker'),
+    truckNum: gv('rc-trucknum'),
+    trailerNum: gv('rc-trailernum'),
+    origin: gv('rc-origin'),
+    originName: gv('rc-origin-name'),
+    dest: gv('rc-dest'),
+    destName: gv('rc-dest-name'),
+    pickupDt: gv('rc-pickup-dt'),
+    deliverDt: gv('rc-deliver-dt'),
+    commodity: gv('rc-commodity'),
+    weight: gv('rc-weight'),
+    pieces: gv('rc-pieces'),
+    rate: gv('rc-rate'),
+    fuelSurcharge: gv('rc-fsc'),
+    driverPay: gv('rc-driver-pay'),
+    detentionRate: gv('rc-detention-rate'),
+    miles: gv('rc-miles'),
+    driver: gv('rc-driver'),
+    poNumber: gv('rc-po'),
+    notes: gv('rc-notes'),
+    savedAt: new Date().toISOString(),
+    status: 'pending'
+  };
+  // Update pending RC if it exists, otherwise add new
+  if(window._pendingRC){
+    const pi = ratecons.findIndex(function(r){return r.id===window._pendingRC.id;});
+    if(pi>=0){ Object.assign(ratecons[pi], rc, {id:ratecons[pi].id}); }
+    else{ ratecons.unshift(rc); }
+    window._pendingRC = null;
+  } else {
+    ratecons.unshift(rc);
+  }
+  save('ratecons', ratecons);
+
+  // Also create a Load entry
+  const pickupDate = rc.pickupDt ? rc.pickupDt.split('T')[0] || rc.pickupDt.split(' ')[0] : '';
+  const delivDate  = rc.deliverDt ? rc.deliverDt.split('T')[0] || rc.deliverDt.split(' ')[0] : '';
+  const drvInfo = drivers.find(d=>d.name===rc.driver);
+  const newLoad = {
+    id: rc.loadNum || 'FL-'+String(loads.length+1).padStart(3,'0'),
+    origin: rc.origin, dest: rc.dest,
+    commodity: rc.commodity, miles: parseInt(rc.miles)||0,
+    rate: parseInt(rc.rate)||0, driver: rc.driver||'',
+    truck: drvInfo?.truck||'', weight: parseInt(rc.weight)||0,
+    pickup: pickupDate, delivery: delivDate,
+    notes: rc.notes, status: rc.driver?'assigned':'pending'
+  };
+  loads.unshift(newLoad);
+  save('loads', loads);
+  renderAll();
+  renderRateCons();
+  clearRC();
+  alert('✓ Load '+newLoad.id+' created from rate confirmation!');
+}
+
+function clearRC(){
+  document.getElementById('rc-form').style.display='none';
+  document.getElementById('rc-empty').style.display='block';
+  document.getElementById('rc-empty').textContent='Upload a rate confirmation to get started';
+  document.getElementById('pdf-preview-wrap').style.display='none';
+  document.getElementById('rc-file-input').value='';
+  currentRCFile=null;
+}
+
+function renderRateCons(){
+  try{
+  const el = document.getElementById('ratecon-body');
+  if(!el) return;
+  el.innerHTML = ratecons.length ? [...ratecons].reverse().map(function(r){
+    const stopsHtml = r.stops && r.stops.length > 1 ?
+      '<div style="margin-top:4px">' +
+      r.stops.map(function(s,i){
+        return '<div style="font-size:10px;color:'+(s.type==='pickup'?'var(--orange)':'var(--cyan)')+';margin-top:2px">' +
+          (s.type==='pickup'?'📍':'🏁')+' Stop '+(i+1)+': '+s.address+(s.name?' ('+s.name+')':'')+(s.appt?' @ '+s.appt:'')+'</div>';
+      }).join('') + '</div>' : '';
+    const rcId = r.id.replace(/'/g,"\'");
+    return '<tr>' +
+      '<td><span style="font-family:var(--mono);font-size:11px;color:var(--orange)">'+(r.loadNum||'—')+'</span>' +
+        '<div style="font-size:10px;color:var(--dim);margin-top:1px">'+(r.source==='ai_upload'?'🤖 AI':'✏️ Manual')+(r.truckNum?' · '+r.truckNum:'')+'</div></td>' +
+      '<td style="font-size:12px">'+(r.broker||'—')+'</td>' +
+      '<td style="font-size:12px">' +
+        '<div>'+(r.origin||'').split(',')[0]+' → '+(r.dest||'').split(',')[0]+'</div>' +
+        (r.stops&&r.stops.length>2?'<div style="font-size:10px;color:var(--muted);margin-top:2px">'+( r.stops.length-1)+' stops</div>':'') +
+        stopsHtml +
+      '</td>' +
+      '<td style="font-family:var(--mono);color:var(--green)">$'+parseFloat(r.rate||0).toLocaleString()+'</td>' +
+      '<td style="font-family:var(--mono);color:var(--cyan)">$'+parseFloat(r.driverPay||0).toLocaleString()+'</td>' +
+      '<td style="font-size:12px">'+(r.driver||'—')+'</td>' +
+      '<td style="font-size:12px">'+(r.pickupDt||'—')+'</td>' +
+      '<td>'+sbadge(r.status||'pending')+'</td>' +
+      '<td><button class="btn btn-sm" style="color:var(--red)" data-rcid="'+r.id+'" onclick="deleteRC(this.dataset.rcid)">Del</button></td>' +
+    '</tr>';
+  }).join('') :
+    '<tr><td colspan="9" style="text-align:center;color:var(--dim);padding:20px">' +
+    '📄 No rate confirmations yet. Create a load or upload a rate con to see it here.' +
+  '</td></tr>';
+  }catch(e){ console.error('renderRateCons error:',e); }
+}
+
+function deleteRC(idOrEl){
+  const id = typeof idOrEl==='string' ? idOrEl : idOrEl.dataset.rcid;
+  if(confirm('Delete this rate confirmation?')){
+    ratecons=ratecons.filter(r=>r.id!==id);
+    save('ratecons',ratecons);renderRateCons();
+  }
+}
+
+// ════════════════════════════════════════════════════
+//  MAP — show route when load is assigned
+// ════════════════════════════════════════════════════
+var _mlMap = null;
+var _mlMarkers = [];
+
+function buildLiveMapWithRoutes(){
+  var el = document.getElementById('gmap');
+  if(!el) return;
+
+  var liveTrucks = fleet.filter(function(t){ return !t._isDemo && t.latReal && t.lngReal; });
+  var allTrucks  = liveTrucks.length ? liveTrucks : fleet.filter(function(t){ return t.latReal && t.lngReal; });
+  var center     = allTrucks.find(function(t){return t.id===eldSelected;}) || allTrucks[0];
+  var lat        = center ? center.latReal : 39.5;
+  var lng        = center ? center.lngReal : -98.35;
+  var zoom       = allTrucks.length===0 ? 4 : allTrucks.length===1 ? 11 : 5;
+
+  // Use OpenStreetMap style - always works, no auth needed for the base map
+  var styleUrl = {
+    version: 8,
+    sources: {
+      osm: {
+        type: 'raster',
+        tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+        tileSize: 256,
+        attribution: 'OpenStreetMap'
+      }
+    },
+    layers: [{id: 'osm', type: 'raster', source: 'osm'}]
+  };
+
+  function placeMarkers(){
+    // Clear old markers
+    _mlMarkers.forEach(function(m){ m.remove(); });
+    _mlMarkers = [];
+
+    var statusColors = {driving:'#00e676', rest:'#ffb300', off:'#aaaaaa', violation:'#ff4444'};
+
+    allTrucks.forEach(function(t){
+      var col = statusColors[t.status] || '#aaa';
+      var sel = t.id === eldSelected;
+      var sz  = sel ? 26 : 18;
+
+      var dot = document.createElement('div');
+      dot.style.cssText = 'width:'+sz+'px;height:'+sz+'px;background:'+col+';border:3px solid #fff;border-radius:50%;cursor:pointer;box-shadow:0 0 12px '+col;
+
+      var load = loads.find(function(l){
+        return l.truck===t.id && ['assigned','in_transit','loaded','at_pickup','at_delivery'].indexOf(l.status)>=0;
+      });
+
+      var popup = new maplibregl.Popup({offset:16, maxWidth:'260px'}).setHTML(
+        '<div style="font-family:monospace;font-size:12px;line-height:1.8;padding:6px;color:#111">' +
+        '<b style="font-size:14px">&#128666; '+t.id+'</b><br>' +
+        'Driver: <b>'+t.driver+'</b><br>' +
+        'Status: <b style="color:'+col+'">'+t.status.toUpperCase()+'</b><br>' +
+        'Speed: '+t.speed+' mph &nbsp; Fuel: '+(t.fuel||0)+'%<br>' +
+        'HOS left: '+t.hos.remain.toFixed(1)+'h<br>' +
+        'Location: '+(t.route||'')+'<br>' +
+        'Odometer: '+(t.miles||0).toLocaleString()+' mi' +
+        (load ? '<br><b style="color:#e65100">&#128230; Load: '+load.id+'</b><br>'+load.origin.split(',')[0]+' &rarr; '+load.dest.split(',')[0]+'<br>$'+(load.rate||0).toLocaleString() : '') +
+        '</div>'
+      );
+
+      var marker = new maplibregl.Marker({element:dot})
+        .setLngLat([t.lngReal, t.latReal])
+        .setPopup(popup)
+        .addTo(_mlMap);
+
+      if(sel) popup.addTo(_mlMap);
+      _mlMarkers.push(marker);
+    });
+
+    // Fit bounds to all trucks
+    if(allTrucks.length > 1){
+      var bounds = new maplibregl.LngLatBounds();
+      allTrucks.forEach(function(t){ bounds.extend([t.lngReal, t.latReal]); });
+      _mlMap.fitBounds(bounds, {padding:80, maxZoom:10, duration:500});
+    }
+  }
+
+  if(!_mlMap){
+    try{
+      _mlMap = new maplibregl.Map({
+        container: 'gmap',
+        style: styleUrl,
+        center: [lng, lat],
+        zoom: zoom,
+        attributionControl: false
+      });
+      _mlMap.addControl(new maplibregl.NavigationControl(), 'top-right');
+      _mlMap.on('load', function(){ placeMarkers(); });
+    }catch(e){
+      el.innerHTML='<div style="color:#ff4444;padding:20px;font-size:13px;font-family:monospace">Map error: '+e.message+'</div>';
+    }
+  } else {
+    try{
+      _mlMap.setCenter([lng, lat]);
+      placeMarkers();
+      _mlMap.resize();
+    }catch(e){}
+  }
+
+  setTimeout(function(){ try{ _mlMap.resize(); }catch(e){} }, 300);
+}
+
+
+// ════════════════════════════════════════════════════
+//  BOOT
+// ════════════════════════════════════════════════════
+jwt = 'apikey';
+currentUser = OPTIMA_USERNAME;
+isDemo = false;
+
+// Clean demo/auto drivers
+drivers = drivers.filter(function(d){
+  return d.id && !d.id.startsWith('DRV-AUTO') && !d.id.startsWith('DRV-ELD-') && d.phone !== '--';
+});
+save('drivers', drivers);
+
+// Reload data fresh
+ratecons      = load('ratecons', []);
+fuelLogs      = load('fuelLogs', []);
+loadMemory    = load('loadMemory', []);
+eldMileEntries= load('eldMileEntries', []);
+
+// Set nav username
+try{
+  var _usr = (OPTIMA_USERNAME||'user').split('@')[0];
+  document.getElementById('nav-user').textContent = _usr + ' — Sign out';
+}catch(e){}
+
+setNavBadge('connecting');
+renderAll();
+eldFetchAll();
+mapLoop();
+pollTimer = setInterval(eldFetchAll, 30000);
+</script>
+</body>
+</html>
